@@ -41,31 +41,31 @@ const meta = {
 ---
 
 <PageLayout {meta}>
-  <section class="py-12 md:py-16">
-      <p class="font-mono text-sm mb-4">
-        <span class="text-gray-500 dark:text-gray-500">~</span><span
-          class="text-orange-500"> $ ls ./posts</span>
+  <section class="py-10 md:py-14">
+      <p class="text-sm mb-3">
+        <span class="tok-green">$</span> <span class="tok-accent">ls</span> <span class="tok-muted">-la</span> <span class="tok-cyan">~/posts</span>
       </p>
       <h1 class="text-4xl font-bold text-wrap-balance">
         Blog Posts
       </h1>
     </section>
-  <section class="space-y-12">
+  <section class="space-y-10">
       {
         years.map((year) => (
           <div>
-            <h2 class="font-mono text-sm uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-4">
-              // {year}
-            </h2>
-            <ul class="border-t border-gray-200 dark:border-gray-800 divide-y divide-gray-200 dark:divide-gray-800">
+            <p class="text-sm tok-muted mb-3">
+              <span class="tok-green"># </span>{year}/
+            </p>
+            <ul class="space-y-1">
               {postsByYear[year].map((post: (typeof recentPosts)[0]) => (
                 <li>
                   <a
                     href={`/blog/${post.id}`}
-                    class="post-link group flex items-baseline gap-4 py-3 text-lg"
+                    class="post-link group flex items-baseline gap-4 py-1.5 text-base"
                   >
+                    <span class="shrink-0 tok-muted" aria-hidden="true">-rw-r--r--</span>
                     <time
-                      class="shrink-0 w-20 font-mono text-sm text-gray-500 dark:text-gray-400"
+                      class="shrink-0 w-24 text-sm tok-muted"
                       datetime={new Date(post.data.publishDate).toISOString().split('T')[0]}
                     >
                       {new Intl.DateTimeFormat("en-US", {
@@ -74,7 +74,7 @@ const meta = {
                         timeZone: "UTC",
                       }).format(new Date(post.data.publishDate))}
                     </time>
-                    <span class="min-w-0 transition-colors group-hover:text-orange-500">
+                    <span class="min-w-0 transition-colors group-hover:text-orange-500 group-focus-visible:text-orange-500">
                       {post.data.title}
                     </span>
                   </a>

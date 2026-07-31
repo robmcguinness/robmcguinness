@@ -1,6 +1,6 @@
 ---
 import { NAVIGATION_LINKS } from "@/constants.mjs";
-import { ExternalLink, Sun, Moon, Menu, X } from "@lucide/astro";
+import { ExternalLink, Menu, X } from "@lucide/astro";
 
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
 
@@ -19,8 +19,8 @@ const isExternal = (href: string) => href.startsWith('http');
 ---
 <nav class="font-mono border-b border-gray-200 dark:border-gray-800" aria-label="Main navigation">
   <div class="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
-    <a href="/" class="text-lg font-bold no-underline hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500" aria-label="Home">
-      🔥 RM3
+    <a href="/" class="text-sm font-bold no-underline hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500" aria-label="Home">
+      <span class="tok-green">~/</span><span class="tok-accent">rm3</span>
     </a>
 
     <!-- Desktop links -->
@@ -44,16 +44,6 @@ const isExternal = (href: string) => href.startsWith('http');
 
     <!-- Controls -->
     <div class="flex items-center space-x-2">
-      <button
-        id="theme-toggle"
-        class="inline-flex items-center justify-center rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500"
-        aria-label="Toggle dark mode"
-        type="button"
-      >
-        <Sun class="w-4 h-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
-        <Moon class="absolute w-4 h-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
-      </button>
-
       <button
         id="mobile-menu-toggle"
         class="inline-flex items-center justify-center rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500 sm:hidden"

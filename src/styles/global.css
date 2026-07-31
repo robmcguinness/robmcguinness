@@ -9,6 +9,145 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================
+   Full terminal theme
+   ============================================================ */
+:root {
+  --term-bg: #0a0d12;
+  --term-surface: #0f131a;
+  --term-titlebar: #12171f;
+  --term-border: #1e2530;
+  --term-fg: #cdd6e4;
+  --term-muted: #7d8698;
+  --term-green: #4ade80;
+  --term-cyan: #38bdf8;
+  --term-red: #ff6b66;
+  --term-accent: var(--color-orange-500);
+}
+
+body.terminal {
+  font-family: var(--font-mono);
+  background-color: var(--term-bg);
+  color: var(--term-fg);
+  background-image: radial-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Window chrome ------------------------------------------------ */
+.term-window {
+  border: 1px solid var(--term-border);
+  border-radius: 12px;
+  background-color: var(--term-surface);
+  overflow: hidden;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8);
+}
+
+.term-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  background-color: var(--term-titlebar);
+  border-bottom: 1px solid var(--term-border);
+}
+
+.term-dots {
+  display: inline-flex;
+  gap: 0.45rem;
+}
+
+.term-dot {
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 9999px;
+}
+
+.term-dot-red { background-color: #ff5f57; }
+.term-dot-yellow { background-color: #febc2e; }
+.term-dot-green { background-color: #28c840; }
+
+.term-title {
+  flex: 1;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--term-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Prompt / output tokens ------------------------------------- */
+.tok-green { color: var(--term-green); }
+.tok-cyan { color: var(--term-cyan); }
+.tok-accent { color: var(--term-accent); }
+.tok-muted { color: var(--term-muted); }
+.tok-red { color: var(--term-red); }
+
+/* Interactive terminal (Easter egg) ------------------------- */
+.term-shell { cursor: text; }
+
+.term-input {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--term-fg);
+  font: inherit;
+  caret-color: var(--term-accent);
+  width: 2ch;
+  padding: 0;
+  vertical-align: baseline;
+}
+
+/* fish-style inline autosuggestion: muted ghost text after the caret */
+.term-ghost {
+  font: inherit;
+  color: var(--term-muted);
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Idle block cursor shown until the input is focused */
+.term-line:focus-within .idle-caret { visibility: hidden; }
+
+/* fish-style Tab completion pager */
+.term-complete {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 2rem;
+}
+
+.term-complete[hidden] { display: none; }
+
+.term-complete button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  background: transparent;
+  border: 0;
+  padding: 0.1rem 0;
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.term-complete .c-cmd { color: var(--term-accent); }
+.term-complete .c-desc { color: var(--term-muted); font-size: 0.72rem; }
+
+.term-complete button:hover .c-cmd,
+.term-complete button:focus-visible .c-cmd {
+  text-decoration: underline;
+}
+
+/* A shell prompt line: renders "$ " before the content */
+.prompt::before {
+  content: "$";
+  color: var(--term-green);
+  margin-right: 0.6ch;
+}
+
 /* Terminal-style blinking caret for the hero prompt */
 .terminal-caret {
   display: inline-block;
