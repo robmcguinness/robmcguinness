@@ -2,11 +2,35 @@
 
 @theme inline {
   --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
 }
 
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Terminal-style blinking caret for the hero prompt */
+.terminal-caret {
+  display: inline-block;
+  width: 0.55ch;
+  height: 1.05em;
+  margin-left: 0.15ch;
+  transform: translateY(0.12em);
+  background-color: var(--color-orange-500);
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+/* Subtle technical dot-grid backdrop */
+.dot-grid {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
 
 a:not(nav a) {
   @apply underline decoration-orange-500 decoration-2 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500;
@@ -21,11 +45,25 @@ nav a {
   @apply no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500;
 }
 
+/* Opt-out for links styled as full rows (e.g. blog list) — needs to beat the
+   unlayered anchor rule above, which outranks Tailwind's layered utilities. */
+a:not(nav a).post-link,
+a:not(nav a).post-link:hover,
+a:not(nav a).post-link:focus {
+  @apply no-underline text-inherit;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* The terminal caret is a small, expected blink — keep it animating. */
+  .terminal-caret {
+    animation-duration: 1.1s !important;
+    animation-iteration-count: infinite !important;
   }
 }

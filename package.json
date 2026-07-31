@@ -13,32 +13,32 @@
     "format": "biome format --write ."
   },
   "devDependencies": {
-    "@astrojs/mdx": "^7.0.2",
+    "@astrojs/mdx": "^7.0.5",
     "@astrojs/sitemap": "^3.7.3",
     "@astrolib/seo": "1.0.0-beta.8",
     "@axe-core/playwright": "^4.12.1",
-    "@biomejs/biome": "2.5.2",
-    "@playwright/test": "^1.61.1",
+    "@biomejs/biome": "2.5.6",
+    "@playwright/test": "^1.62.0",
     "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.3.2",
-    "@types/node": "^25.5.2",
-    "astro": "^7.0.6",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.1.2",
+    "astro": "^7.1.6",
     "axe-html-reporter": "^2.2.11",
     "cheerio": "^1.2.0",
     "pino": "^10.3.1",
     "sharp": "^0.35.3",
     "start-server-and-test": "^3.0.11",
-    "tailwindcss": "^4.3.2"
+    "tailwindcss": "^4.3.3"
   },
   "engines": {
     "node": ">=24.0.0",
     "pnpm": ">=11.0.0"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
-    "@astrojs/compiler-rs": "^0.3.0",
-    "@lucide/astro": "^1.23.0",
-    "accessible-astro-components": "^5.3.1",
-    "typescript": "^6.0.3"
+    "@astrojs/check": "^0.9.10",
+    "@astrojs/compiler-rs": "^0.3.2",
+    "@lucide/astro": "^1.28.0",
+    "accessible-astro-components": "^5.4.0",
+    "typescript": "^7.0.2"
   }
 }

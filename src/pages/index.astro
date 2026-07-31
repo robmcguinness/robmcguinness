@@ -26,14 +26,24 @@ const meta = {
 ---
 
 <PageLayout meta={meta}>
-  <section class="py-12 md:py-16">
-    <h1 class="text-4xl font-bold mb-8 text-wrap-balance">Rob McGuinness</h1>
-    <p class="text-xl md:text-2xl max-w-2xl">
+  <section class="dot-grid text-gray-200 dark:text-gray-800 py-12 md:py-16">
+    <p class="font-mono text-sm mb-4">
+      <span class="text-gray-500 dark:text-gray-500">rob@mcguinness</span><span
+        class="text-gray-400 dark:text-gray-600">:</span><span
+        class="text-gray-500 dark:text-gray-500">~</span><span
+        class="text-orange-500"> $ whoami</span>
+    </p>
+    <h1 class="text-4xl md:text-5xl font-bold mb-6 text-wrap-balance text-gray-900 dark:text-gray-100">
+      Rob McGuinness<span class="terminal-caret" aria-hidden="true"></span>
+    </h1>
+    <p class="text-xl md:text-2xl max-w-2xl text-gray-600 dark:text-gray-300">
       An engineering leader passionate about building high-performing teams with a strong focus on developer experience, clean architecture and maintainable code.
     </p>
   </section>
   <section>
-    <h2 class="text-3xl font-bold mb-8 text-wrap-balance">Work Experience</h2>
+    <h2 class="font-mono text-sm uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-6">
+      // work experience
+    </h2>
     <div class="space-y-8">
       {
         jobGroups.map((jobGroup) => {
@@ -42,20 +52,20 @@ const meta = {
 
           return (
             <div>
-              <div class="flex items-center gap-3 mb-4">
+              <div class="flex items-center gap-3 mb-3">
                 {logoImage ? (
-                  <Image src={logoImage} alt={company + ' logo'} width={32} height={32} class="w-8 h-8" />
+                  <Image src={logoImage} alt={company + ' logo'} width={32} height={32} class="w-8 h-8 rounded" />
                 ) : (
                   <Building2 class="w-5 h-5 text-gray-400" aria-hidden="true" />
                 )}
-                <h3 class="text-lg font-medium">{company}</h3>
+                <h3 class="font-mono text-base font-semibold">{company}</h3>
               </div>
 
               <div class="ml-11 space-y-2">
                 {positions.map((position) => (
-                  <div>
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h4 class="font-medium">{position.title}</h4>
-                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                    <span class="font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {position.from} – {position.to}
                     </span>
                   </div>

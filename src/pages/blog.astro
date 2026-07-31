@@ -42,7 +42,11 @@ const meta = {
 
 <PageLayout {meta}>
   <section class="py-12 md:py-16">
-      <h1 class="text-4xl font-bold mb-8 text-wrap-balance">
+      <p class="font-mono text-sm mb-4">
+        <span class="text-gray-500 dark:text-gray-500">~</span><span
+          class="text-orange-500"> $ ls ./posts</span>
+      </p>
+      <h1 class="text-4xl font-bold text-wrap-balance">
         Blog Posts
       </h1>
     </section>
@@ -50,15 +54,18 @@ const meta = {
       {
         years.map((year) => (
           <div>
-            <h2 class="text-3xl font-bold text-gray-700 dark:text-gray-300 mb-2 text-wrap-balance">
-              {year}
+            <h2 class="font-mono text-sm uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-4">
+              // {year}
             </h2>
-            <ul class="space-y-2">
+            <ul class="border-t border-gray-200 dark:border-gray-800 divide-y divide-gray-200 dark:divide-gray-800">
               {postsByYear[year].map((post: (typeof recentPosts)[0]) => (
                 <li>
-                  <div class="flex items-baseline text-lg gap-2">
+                  <a
+                    href={`/blog/${post.id}`}
+                    class="post-link group flex items-baseline gap-4 py-3 text-lg"
+                  >
                     <time
-                      class="shrink-0 w-20 text-gray-500 dark:text-gray-400"
+                      class="shrink-0 w-20 font-mono text-sm text-gray-500 dark:text-gray-400"
                       datetime={new Date(post.data.publishDate).toISOString().split('T')[0]}
                     >
                       {new Intl.DateTimeFormat("en-US", {
@@ -67,13 +74,10 @@ const meta = {
                         timeZone: "UTC",
                       }).format(new Date(post.data.publishDate))}
                     </time>
-                    <a
-                      href={`/blog/${post.id}`}
-                      class="min-w-0"
-                    >
+                    <span class="min-w-0 transition-colors group-hover:text-orange-500">
                       {post.data.title}
-                    </a>
-                  </div>
+                    </span>
+                  </a>
                 </li>
               ))}
             </ul>
