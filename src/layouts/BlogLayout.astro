@@ -5,17 +5,17 @@ import Layout from "./Layout.astro";
 const { frontmatter } = Astro.props;
 
 const meta = {
-  title: `${frontmatter.title} | ${SITE_TITLE}`,
   description: frontmatter.description,
   image: frontmatter.image,
   ogType: "article",
+  title: `${frontmatter.title} | ${SITE_TITLE}`,
 };
 
 const formattedDate = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "long",
   day: "numeric",
+  month: "long",
   timeZone: "UTC",
+  year: "numeric",
 }).format(new Date(frontmatter.publishDate));
 ---
 

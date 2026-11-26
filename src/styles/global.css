@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme inline {
   --font-sans: var(--font-inter);
@@ -9,9 +9,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ============================================================
-   Full terminal theme
-   ============================================================ */
 :root {
   --term-bg: #0a0d12;
   --term-surface: #0f131a;
@@ -33,7 +30,6 @@ body.terminal {
   background-size: 24px 24px;
 }
 
-/* Window chrome ------------------------------------------------ */
 .term-window {
   border: 1px solid var(--term-border);
   border-radius: 12px;
@@ -62,9 +58,15 @@ body.terminal {
   border-radius: 9999px;
 }
 
-.term-dot-red { background-color: #ff5f57; }
-.term-dot-yellow { background-color: #febc2e; }
-.term-dot-green { background-color: #28c840; }
+.term-dot-red {
+  background-color: #ff5f57;
+}
+.term-dot-yellow {
+  background-color: #febc2e;
+}
+.term-dot-green {
+  background-color: #28c840;
+}
 
 .term-title {
   flex: 1;
@@ -76,15 +78,25 @@ body.terminal {
   text-overflow: ellipsis;
 }
 
-/* Prompt / output tokens ------------------------------------- */
-.tok-green { color: var(--term-green); }
-.tok-cyan { color: var(--term-cyan); }
-.tok-accent { color: var(--term-accent); }
-.tok-muted { color: var(--term-muted); }
-.tok-red { color: var(--term-red); }
+.tok-green {
+  color: var(--term-green);
+}
+.tok-cyan {
+  color: var(--term-cyan);
+}
+.tok-accent {
+  color: var(--term-accent);
+}
+.tok-muted {
+  color: var(--term-muted);
+}
+.tok-red {
+  color: var(--term-red);
+}
 
-/* Interactive terminal (Easter egg) ------------------------- */
-.term-shell { cursor: text; }
+.term-shell {
+  cursor: text;
+}
 
 .term-input {
   background: transparent;
@@ -98,7 +110,6 @@ body.terminal {
   vertical-align: baseline;
 }
 
-/* fish-style inline autosuggestion: muted ghost text after the caret */
 .term-ghost {
   font: inherit;
   color: var(--term-muted);
@@ -107,10 +118,10 @@ body.terminal {
   user-select: none;
 }
 
-/* Idle block cursor shown until the input is focused */
-.term-line:focus-within .idle-caret { visibility: hidden; }
+.term-line:focus-within .idle-caret {
+  visibility: hidden;
+}
 
-/* fish-style Tab completion pager */
 .term-complete {
   margin-top: 0.6rem;
   display: flex;
@@ -118,7 +129,9 @@ body.terminal {
   gap: 0.15rem 2rem;
 }
 
-.term-complete[hidden] { display: none; }
+.term-complete[hidden] {
+  display: none;
+}
 
 .term-complete button {
   display: flex;
@@ -133,22 +146,25 @@ body.terminal {
   cursor: pointer;
 }
 
-.term-complete .c-cmd { color: var(--term-accent); }
-.term-complete .c-desc { color: var(--term-muted); font-size: 0.72rem; }
+.term-complete .c-cmd {
+  color: var(--term-accent);
+}
+.term-complete .c-desc {
+  color: var(--term-muted);
+  font-size: 0.72rem;
+}
 
 .term-complete button:hover .c-cmd,
 .term-complete button:focus-visible .c-cmd {
   text-decoration: underline;
 }
 
-/* A shell prompt line: renders "$ " before the content */
 .prompt::before {
-  content: "$";
+  content: '$';
   color: var(--term-green);
   margin-right: 0.6ch;
 }
 
-/* Terminal-style blinking caret for the hero prompt */
 .terminal-caret {
   display: inline-block;
   width: 0.55ch;
@@ -160,11 +176,16 @@ body.terminal {
 }
 
 @keyframes caret-blink {
-  0%, 50% { opacity: 1; }
-  50.01%, 100% { opacity: 0; }
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
 }
 
-/* Subtle technical dot-grid backdrop */
 .dot-grid {
   background-image: radial-gradient(currentColor 1px, transparent 1px);
   background-size: 22px 22px;
@@ -184,8 +205,6 @@ nav a {
   @apply no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500;
 }
 
-/* Opt-out for links styled as full rows (e.g. blog list) — needs to beat the
-   unlayered anchor rule above, which outranks Tailwind's layered utilities. */
 a:not(nav a).post-link,
 a:not(nav a).post-link:hover,
 a:not(nav a).post-link:focus {
@@ -193,14 +212,15 @@ a:not(nav a).post-link:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 
-  /* The terminal caret is a small, expected blink — keep it animating. */
   .terminal-caret {
     animation-duration: 1.1s !important;
     animation-iteration-count: infinite !important;

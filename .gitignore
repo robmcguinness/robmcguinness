@@ -3,10 +3,10 @@ node_modules
 /.astro
 dist
 
-# Playwright
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /artifacts
 /.roo
+/lefthook-local.yml

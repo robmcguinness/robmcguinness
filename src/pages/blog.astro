@@ -3,40 +3,31 @@ import { getCollection } from "astro:content";
 import { PAGINATION_INT, SITE_TITLE } from "@/constants.mjs";
 import PageLayout from "../layouts/Layout.astro";
 
-// Get all blog posts
 const allPosts = await getCollection("blogs");
 
-// Sort posts by date, most recent first
-const sortedPosts = [...allPosts].sort(
+const sortedPosts = allPosts.toSorted(
   (a, b) =>
     new Date(b.data.publishDate).getTime() -
     new Date(a.data.publishDate).getTime(),
 );
 
-// Limit posts per page based on the config
 const recentPosts = sortedPosts.slice(0, PAGINATION_INT);
 
-// Group posts by year - use local timezone to avoid date shifting
-const postsByYear = recentPosts.reduce<Record<string, typeof recentPosts>>(
-  (acc, post) => {
-    const date = new Date(post.data.publishDate);
-    const localDate = new Date(date.getTime() + date.getTimezoneOffset() * 60000);
-    const year = localDate.getFullYear().toString();
-    if (!acc[year]) {
-      acc[year] = [];
-    }
-    acc[year].push(post);
-    return acc;
-  },
-  {},
-);
+const postsByYear: Record<string, typeof recentPosts> = {};
+for (const post of recentPosts) {
+  const date = new Date(post.data.publishDate);
+  const localDate = new Date(date.getTime() + date.getTimezoneOffset() * 60_000);
+  const year = localDate.getFullYear().toString();
+  postsByYear[year] ??= [];
+  postsByYear[year].push(post);
+}
 
-const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
+const years = Object.keys(postsByYear).toSorted((a, b) => Number(b) - Number(a));
 
 const meta = {
-  title: `${SITE_TITLE}`,
   description:
     "Articles and thoughts on web development, JavaScript, and developer experience.",
+  title: `${SITE_TITLE}`,
 };
 ---
 

@@ -1,7 +1,4 @@
 {
-  // Use IntelliSense to learn about possible attributes.
-  // Hover to view descriptions of existing attributes.
-  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
   "version": "0.2.0",
   "configurations": [
     {
@@ -16,7 +13,6 @@
       "request": "launch",
       "type": "chrome",
       "url": "http://localhost:4321",
-      // "userDataDir": true,
       "webRoot": "${workspaceFolder}/src",
       "sourceMapPathOverrides": {
         "vite:///src/*": "${webRoot}/*"
@@ -38,10 +34,7 @@
   "compounds": [
     {
       "name": "Dev All",
-      "configurations": [
-        "Dev Server",
-        "Dev Chrome"
-      ]
+      "configurations": ["Dev Server", "Dev Chrome"]
     }
   ]
 }

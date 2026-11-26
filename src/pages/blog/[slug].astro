@@ -2,7 +2,6 @@
 import { getCollection, render } from "astro:content";
 import BlogPostLayout from "../../layouts/BlogLayout.astro";
 
-// Define which paths will be generated
 export async function getStaticPaths() {
   const blogPosts = await getCollection("blogs");
 
@@ -12,10 +11,8 @@ export async function getStaticPaths() {
   }));
 }
 
-// Get the post from the collection
 const { post } = Astro.props;
 
-// Render the post content
 const { Content } = await render(post);
 ---
 

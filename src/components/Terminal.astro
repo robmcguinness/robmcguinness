@@ -2,46 +2,47 @@
 import { getCollection } from "astro:content";
 import { SITE_ABOUT, SITE_AUTHOR } from "@/constants.mjs";
 
-const posts = (await getCollection("blogs")).sort(
+const blogs = await getCollection("blogs");
+const posts = blogs.toSorted(
   (a, b) =>
     new Date(b.data.publishDate).getTime() -
     new Date(a.data.publishDate).getTime(),
 );
 
-const fmtDate = (d: Date) =>
-  new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(d);
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  day: "2-digit",
+  month: "short",
+  timeZone: "UTC",
+  year: "numeric",
+});
 
-// Pseudo file listing for `ls -la`
+const fmtDate = (date: Date) => dateFormatter.format(date);
+
 const files = posts.map((post) => ({
+  date: fmtDate(new Date(post.data.publishDate)),
   href: `/blog/${post.id}`,
   name: `${post.id}.md`,
-  title: post.data.title,
-  date: fmtDate(new Date(post.data.publishDate)),
   size: `${Math.max(1, Math.round(post.data.title.length / 8) + 1)}.0K`,
+  title: post.data.title,
 }));
 
-// Work history for `cat experience.log`
-const experience = (await getCollection("jobs"))
-  .sort((a, b) => a.data.id - b.data.id)
+const jobs = await getCollection("jobs");
+const experience = jobs
+  .toSorted((a, b) => a.data.id - b.data.id)
   .map((job) => ({
     company: job.data.company,
     positions: job.data.positions.map((p) => ({
-      title: p.title,
       from: p.from,
+      title: p.title,
       to: p.to,
     })),
   }));
 
 const termData = {
-  whoami: SITE_AUTHOR,
   about: SITE_ABOUT,
-  files,
   experience,
+  files,
+  whoami: SITE_AUTHOR,
 };
 ---
 
@@ -89,249 +90,286 @@ const termData = {
 </section>
 
 <script>
-  interface TermFile {
+  type TermFile = {
+    date: string;
     href: string;
     name: string;
-    title: string;
-    date: string;
     size: string;
-  }
-  interface TermPosition {
     title: string;
+  }
+  type TermPosition = {
     from: string;
+    title: string;
     to: string;
   }
-  interface TermJob {
+  type TermJob = {
     company: string;
     positions: TermPosition[];
   }
-  interface TermData {
-    whoami: string;
+  type TermData = {
     about: string;
-    files: TermFile[];
     experience: TermJob[];
+    files: TermFile[];
+    whoami: string;
+  }
+  type Command = {
+    cmd: string;
+    desc: string;
+  }
+
+  const COMMANDS: Command[] = [
+    { cmd: "whoami", desc: "print user identity" },
+    { cmd: "ls -la", desc: "list blog posts" },
+    { cmd: "cat about.txt", desc: "read the about file" },
+    { cmd: "cat experience.log", desc: "read the work history" },
+    { cmd: "clear", desc: "clear the terminal" },
+  ];
+
+  function createElement(tag: string, className?: string, text?: string): HTMLElement {
+    const node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function commonPrefix(items: string[]): string {
+    if (items.length === 0) {
+      return "";
+    }
+
+    let [prefix] = items;
+    for (const item of items) {
+      while (!item.startsWith(prefix)) {
+        prefix = prefix.slice(0, -1);
+      }
+    }
+    return prefix;
+  }
+
+  function promptPrefix(): HTMLElement {
+    const span = createElement("span", "shrink-0");
+    span.setAttribute("aria-hidden", "true");
+    span.innerHTML =
+      '<span class="tok-muted">rob@mcguinness</span><span class="tok-muted">:</span><span class="tok-cyan">~</span><span class="tok-green"> $</span>';
+    return span;
+  }
+
+  function suggestionFor(value: string): string {
+    if (value === "" || value !== value.replace(/^\s+/, "")) {
+      return "";
+    }
+    const match = COMMANDS.find(
+      (candidate) => candidate.cmd.startsWith(value) && candidate.cmd.length > value.length,
+    );
+    return match ? match.cmd.slice(value.length) : "";
+  }
+
+  function matchesFor(value: string): Command[] {
+    const normalizedValue = value.replace(/^\s+/, "");
+    if (normalizedValue === "") {
+      return [...COMMANDS];
+    }
+    return COMMANDS.filter((candidate) => candidate.cmd.startsWith(normalizedValue));
   }
 
   function initTerminal() {
-    const shell = document.getElementById("term-shell");
-    const form = document.getElementById("term-form") as HTMLFormElement | null;
-    const input = document.getElementById("term-input") as HTMLInputElement | null;
-    const ghost = document.getElementById("term-ghost");
-    const output = document.getElementById("term-output");
-    const complete = document.getElementById("term-complete");
-    const dataEl = document.getElementById("term-data");
-    if (!shell || !form || !input || !ghost || !output || !complete || !dataEl)
+    const shell = document.querySelector<HTMLElement>("#term-shell");
+    const form = document.querySelector<HTMLFormElement>("#term-form");
+    const input = document.querySelector<HTMLInputElement>("#term-input");
+    const ghost = document.querySelector<HTMLElement>("#term-ghost");
+    const output = document.querySelector<HTMLElement>("#term-output");
+    const complete = document.querySelector<HTMLElement>("#term-complete");
+    const dataElement = document.querySelector<HTMLScriptElement>("#term-data");
+
+    if (!shell || !form || !input || !ghost || !output || !complete || !dataElement) {
       return;
-
-    const data: TermData = JSON.parse(dataEl.textContent || "{}");
-
-    // The only commands the shell knows about (autosuggestion + Tab completion).
-    const COMMANDS: { cmd: string; desc: string }[] = [
-      { cmd: "whoami", desc: "print user identity" },
-      { cmd: "ls -la", desc: "list blog posts" },
-      { cmd: "cat about.txt", desc: "read the about file" },
-      { cmd: "cat experience.log", desc: "read the work history" },
-      { cmd: "clear", desc: "clear the terminal" },
-    ];
-
-    const el = (tag: string, cls?: string, text?: string): HTMLElement => {
-      const node = document.createElement(tag);
-      if (cls) node.className = cls;
-      if (text != null) node.textContent = text;
-      return node;
-    };
-
-    const promptPrefix = (): HTMLElement => {
-      const span = el("span", "shrink-0");
-      span.setAttribute("aria-hidden", "true");
-      span.innerHTML =
-        '<span class="tok-muted">rob@mcguinness</span><span class="tok-muted">:</span><span class="tok-cyan">~</span><span class="tok-green"> $</span>';
-      return span;
-    };
-
-    // --- Command implementations (only these three) ---------------
-    function runWhoami(): HTMLElement[] {
-      return [el("div", undefined, data.whoami)];
     }
 
-    function runCat(arg: string): HTMLElement[] {
-      if (!arg) return [el("div", "tok-red", "cat: missing file operand")];
-      if (arg === "about.txt")
-        return [el("div", "max-w-2xl leading-relaxed", data.about)];
-      if (arg === "experience.log") return runExperience();
-      return [el("div", "tok-red", `cat: ${arg}: No such file or directory`)];
+    let data: TermData;
+    try {
+      data = JSON.parse(dataElement.textContent || "{}");
+    } catch {
+      return;
+    }
+
+    function runWhoami(): HTMLElement[] {
+      return [createElement("div", undefined, data.whoami)];
+    }
+
+    function runCat(argument: string): HTMLElement[] {
+      if (!argument) {
+        return [createElement("div", "tok-red", "cat: missing file operand")];
+      }
+      if (argument === "about.txt") {
+        return [createElement("div", "max-w-2xl leading-relaxed", data.about)];
+      }
+      if (argument === "experience.log") {
+        return runExperience();
+      }
+      return [createElement("div", "tok-red", `cat: ${argument}: No such file or directory`)];
     }
 
     function runExperience(): HTMLElement[] {
       const rows = data.experience.flatMap((job) =>
-        job.positions.map((pos) => ({ company: job.company, pos })),
+        job.positions.map((position) => ({ company: job.company, position })),
       );
-      const lines: HTMLElement[] = [
-        el("div", "tok-muted", `total ${rows.length}`),
-      ];
-      for (const { company, pos } of rows) {
-        const row = el("div", "flex flex-wrap items-baseline gap-x-3 gap-y-0.5");
-        row.appendChild(el("span", "tok-muted", "-rw-r--r--"));
-        row.appendChild(el("span", "tok-muted", "rob  staff"));
-        const range = el(
+      const lines = [createElement("div", "tok-muted", `total ${rows.length}`)];
+
+      for (const { company, position } of rows) {
+        const row = createElement("div", "flex flex-wrap items-baseline gap-x-3 gap-y-0.5");
+        row.append(
+          createElement("span", "tok-muted", "-rw-r--r--"),
+          createElement("span", "tok-muted", "rob  staff"),
+        );
+        const range = createElement(
           "span",
           "tok-muted whitespace-nowrap",
-          `${pos.from} – ${pos.to}`,
+          `${position.from} – ${position.to}`,
         );
         range.style.display = "inline-block";
         range.style.minWidth = "10.5rem";
-        row.appendChild(range);
-        row.appendChild(el("span", "tok-cyan", company));
-        row.appendChild(el("span", "tok-muted", `# ${pos.title}`));
+        row.append(
+          range,
+          createElement("span", "tok-cyan", company),
+          createElement("span", "tok-muted", `# ${position.title}`),
+        );
         lines.push(row);
       }
       return lines;
     }
 
     function runLs(): HTMLElement[] {
-      const lines: HTMLElement[] = [];
-      lines.push(el("div", "tok-muted", `total ${data.files.length}`));
-      for (const f of data.files) {
-        const row = el("div", "flex flex-wrap items-baseline gap-x-3 gap-y-0.5");
-        row.appendChild(el("span", "tok-muted", "-rw-r--r--"));
-        row.appendChild(el("span", "tok-muted", "rob  staff"));
-        row.appendChild(el("span", "tok-muted", f.size.padStart(5)));
-        row.appendChild(el("span", "tok-muted", f.date));
+      const lines = [createElement("div", "tok-muted", `total ${data.files.length}`)];
+
+      for (const file of data.files) {
+        const row = createElement("div", "flex flex-wrap items-baseline gap-x-3 gap-y-0.5");
         const link = document.createElement("a");
-        link.href = f.href;
         link.className = "tok-cyan";
-        link.textContent = f.name;
-        row.appendChild(link);
-        row.appendChild(el("span", "tok-muted", `# ${f.title}`));
+        link.href = file.href;
+        link.textContent = file.name;
+        row.append(
+          createElement("span", "tok-muted", "-rw-r--r--"),
+          createElement("span", "tok-muted", "rob  staff"),
+          createElement("span", "tok-muted", file.size.padStart(5)),
+          createElement("span", "tok-muted", file.date),
+          link,
+          createElement("span", "tok-muted", `# ${file.title}`),
+        );
         lines.push(row);
       }
       return lines;
     }
 
     function execute(raw: string): HTMLElement[] {
-      const cmd = raw.trim().replace(/\s+/g, " ");
-      if (cmd === "") return [];
-      const [name, ...rest] = cmd.split(" ");
+      const command = raw.trim().replaceAll(/\s+/g, " ");
+      if (command === "") {
+        return [];
+      }
 
+      const [name, ...rest] = command.split(" ");
       if (name === "whoami") {
-        if (rest.length) return [el("div", "tok-red", "usage: whoami")];
+        if (rest.length > 0) {
+          return [createElement("div", "tok-red", "usage: whoami")];
+        }
         return runWhoami();
       }
-      if (name === "cat") return runCat(rest.join(" "));
+      if (name === "cat") {
+        return runCat(rest.join(" "));
+      }
       if (name === "ls") {
         const flags = rest.join(" ");
-        if (flags === "" || flags === "-la" || flags === "-al") return runLs();
-        return [el("div", "tok-red", `ls: unsupported option '${flags}'`)];
+        if (flags === "" || flags === "-la" || flags === "-al") {
+          return runLs();
+        }
+        return [createElement("div", "tok-red", `ls: unsupported option '${flags}'`)];
       }
-      return [
-        el("div", "tok-red", `zsh: command not found: ${name}`),
-      ];
+      return [createElement("div", "tok-red", `zsh: command not found: ${name}`)];
     }
 
     function appendEntry(raw: string) {
-      const entry = el("div", "space-y-1");
-      const line = el("div", "flex items-baseline gap-2");
-      line.appendChild(promptPrefix());
-      line.appendChild(el("span", "min-w-0 break-all", raw));
-      entry.appendChild(line);
-      for (const node of execute(raw)) entry.appendChild(node);
-      output!.appendChild(entry);
+      const entry = createElement("div", "space-y-1");
+      const line = createElement("div", "flex items-baseline gap-2");
+      line.append(promptPrefix(), createElement("span", "min-w-0 break-all", raw));
+      entry.append(line, ...execute(raw));
+      output.append(entry);
     }
 
-    // --- fish-style inline autosuggestion -------------------------
-    // Measure typed text so the input hugs its content and the ghost
-    // suffix renders immediately after the caret.
     const mirror = document.createElement("span");
     mirror.setAttribute("aria-hidden", "true");
     mirror.style.cssText =
       "position:absolute;left:-9999px;top:-9999px;white-space:pre;visibility:hidden;";
-    const cs = getComputedStyle(input);
-    mirror.style.fontFamily = cs.fontFamily;
-    mirror.style.fontSize = cs.fontSize;
-    mirror.style.fontWeight = cs.fontWeight;
-    mirror.style.letterSpacing = cs.letterSpacing;
-    document.body.appendChild(mirror);
+    const computedStyle = getComputedStyle(input);
+    mirror.style.fontFamily = computedStyle.fontFamily;
+    mirror.style.fontSize = computedStyle.fontSize;
+    mirror.style.fontWeight = computedStyle.fontWeight;
+    mirror.style.letterSpacing = computedStyle.letterSpacing;
+    document.body.append(mirror);
 
     function sizeInput() {
-      mirror.textContent = input!.value;
-      input!.style.width = `${mirror.offsetWidth + 3}px`;
-    }
-
-    function suggestionFor(value: string): string {
-      if (value === "" || value !== value.replace(/^\s+/, "")) return "";
-      const match = COMMANDS.find(
-        (c) => c.cmd.startsWith(value) && c.cmd.length > value.length,
-      );
-      return match ? match.cmd.slice(value.length) : "";
+      mirror.textContent = input.value;
+      input.style.width = `${mirror.offsetWidth + 3}px`;
     }
 
     function refresh() {
       sizeInput();
-      ghost!.textContent = suggestionFor(input!.value);
+      ghost.textContent = suggestionFor(input.value);
     }
 
     function acceptSuggestion(): boolean {
-      const suffix = suggestionFor(input!.value);
-      if (!suffix) return false;
-      input!.value += suffix;
+      const suffix = suggestionFor(input.value);
+      if (!suffix) {
+        return false;
+      }
+      input.value += suffix;
       refresh();
       return true;
     }
 
-    // --- fish-style Tab completion --------------------------------
-    function matchesFor(value: string) {
-      const v = value.replace(/^\s+/, "");
-      if (v === "") return COMMANDS.slice();
-      return COMMANDS.filter((c) => c.cmd.startsWith(v));
-    }
-
-    function commonPrefix(items: string[]): string {
-      if (items.length === 0) return "";
-      let prefix = items[0];
-      for (const s of items) {
-        while (!s.startsWith(prefix)) prefix = prefix.slice(0, -1);
-      }
-      return prefix;
-    }
-
     function hideComplete() {
-      complete!.hidden = true;
-      complete!.replaceChildren();
+      complete.hidden = true;
+      complete.replaceChildren();
     }
 
-    function showComplete(items: { cmd: string; desc: string }[]) {
-      complete!.replaceChildren();
+    function showComplete(items: Command[]) {
+      complete.replaceChildren();
       for (const item of items) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.appendChild(el("span", "c-cmd", item.cmd));
-        btn.appendChild(el("span", "c-desc", item.desc));
-        btn.addEventListener("click", () => {
-          input!.value = item.cmd;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.append(
+          createElement("span", "c-cmd", item.cmd),
+          createElement("span", "c-desc", item.desc),
+        );
+        button.addEventListener("click", () => {
+          input.value = item.cmd;
           hideComplete();
           refresh();
-          input!.focus();
+          input.focus();
         });
-        complete!.appendChild(btn);
+        complete.append(button);
       }
-      complete!.hidden = false;
+      complete.hidden = false;
     }
 
-    // Returns true if the Tab press was handled (and default should be prevented).
     function handleTab(): boolean {
       const typed = input.value.replace(/^\s+/, "");
       const matches = matchesFor(input.value);
-      if (matches.length === 0) return false; // unknown → let Tab move focus
+      if (matches.length === 0) {
+        return false;
+      }
 
-      if (matches.length === 1) {
-        input.value = matches[0].cmd;
+      const [onlyMatch] = matches;
+      if (matches.length === 1 && onlyMatch) {
+        input.value = onlyMatch.cmd;
         hideComplete();
         refresh();
         return true;
       }
 
-      // Multiple candidates: extend to the shared prefix, then list them.
-      const shared = commonPrefix(matches.map((m) => m.cmd));
+      const shared = commonPrefix(matches.map((match) => match.cmd));
       if (shared.length > typed.length) {
         input.value = shared;
         refresh();
@@ -342,40 +380,39 @@ const termData = {
         showComplete(matches);
         return true;
       }
-      // Already listed and nothing more to complete → release focus.
       hideComplete();
       return false;
     }
 
-    // --- Events ---------------------------------------------------
     input.addEventListener("input", () => {
       hideComplete();
       refresh();
     });
 
-    input.addEventListener("keydown", (e) => {
+    input.addEventListener("keydown", (event) => {
       const atEnd =
         input.selectionStart === input.value.length &&
         input.selectionEnd === input.value.length;
-      if (e.key === "Tab") {
-        if (handleTab()) e.preventDefault();
-      } else if (e.key === "Escape") {
+      if (event.key === "Tab" && handleTab()) {
+        event.preventDefault();
+      } else if (event.key === "Escape") {
         hideComplete();
-      } else if ((e.key === "ArrowRight" && atEnd) || e.key === "End") {
-        // fish accepts the inline autosuggestion with the right arrow / End.
-        if (acceptSuggestion()) e.preventDefault();
+      } else if (
+        ((event.key === "ArrowRight" && atEnd) || event.key === "End") &&
+        acceptSuggestion()
+      ) {
+        event.preventDefault();
       }
     });
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
       const raw = input.value;
-      const cmd = raw.trim().replace(/\s+/g, " ");
+      const command = raw.trim().replaceAll(/\s+/g, " ");
       hideComplete();
-      if (cmd === "clear") {
-        // Wipe the scrollback and start over.
-        output!.replaceChildren();
-      } else if (cmd !== "") {
+      if (command === "clear") {
+        output.replaceChildren();
+      } else if (command !== "") {
         appendEntry(raw);
       }
       input.value = "";
@@ -383,12 +420,14 @@ const termData = {
       input.scrollIntoView({ block: "nearest" });
     });
 
-    // Clicking anywhere in the shell focuses the input (like a real terminal),
-    // unless clicking a link or selecting text.
-    shell.addEventListener("click", (e) => {
-      const target = e.target as HTMLElement;
-      if (target.closest("a")) return;
-      if ((window.getSelection()?.toString() || "").length > 0) return;
+    shell.addEventListener("click", (event) => {
+      const { target } = event;
+      if (target instanceof HTMLElement && target.closest("a")) {
+        return;
+      }
+      if ((globalThis.getSelection()?.toString() || "").length > 0) {
+        return;
+      }
       input.focus();
     });
 

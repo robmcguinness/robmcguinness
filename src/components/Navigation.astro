@@ -11,7 +11,7 @@ function isActiveLink(href: string) {
   }
   return (
     currentPath === normalizedHref ||
-    currentPath.startsWith(normalizedHref + "/")
+    currentPath.startsWith(`${normalizedHref}/`)
   );
 }
 
@@ -23,7 +23,6 @@ const isExternal = (href: string) => href.startsWith('http');
       <span class="tok-green">~/</span><span class="tok-accent">rm3</span>
     </a>
 
-    <!-- Desktop links -->
     <div class="hidden sm:flex items-center space-x-1">
       {
         NAVIGATION_LINKS.map((item) => (
@@ -42,7 +41,6 @@ const isExternal = (href: string) => href.startsWith('http');
       }
     </div>
 
-    <!-- Controls -->
     <div class="flex items-center space-x-2">
       <button
         id="mobile-menu-toggle"
@@ -58,7 +56,6 @@ const isExternal = (href: string) => href.startsWith('http');
     </div>
   </div>
 
-  <!-- Mobile Menu -->
   <div
     id="mobile-menu"
     class="hidden sm:hidden border-t border-gray-200 dark:border-gray-800"
@@ -88,16 +85,19 @@ const isExternal = (href: string) => href.startsWith('http');
 </nav>
 
 <script>
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  }
+
   function initThemeToggle() {
-    const themeToggle = document.getElementById('theme-toggle');
+    const themeToggle = document.querySelector<HTMLElement>('#theme-toggle');
+    const savedTheme = localStorage.getItem('theme');
 
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    }
-
-    if (localStorage.getItem('theme') === 'dark' ||
-        (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    if (
+      savedTheme === 'dark' ||
+      (!savedTheme && globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
+    ) {
       document.documentElement.classList.add('dark');
     }
 
@@ -105,11 +105,11 @@ const isExternal = (href: string) => href.startsWith('http');
   }
 
   function initMobileMenu() {
-    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const menuIcon = document.getElementById('menu-icon');
-    const closeIcon = document.getElementById('close-icon');
-    const menuItems = mobileMenu?.querySelectorAll('a[role="menuitem"]');
+    const mobileMenuToggle = document.querySelector<HTMLElement>('#mobile-menu-toggle');
+    const mobileMenu = document.querySelector<HTMLElement>('#mobile-menu');
+    const menuIcon = document.querySelector<HTMLElement>('#menu-icon');
+    const closeIcon = document.querySelector<HTMLElement>('#close-icon');
+    const menuItems = mobileMenu?.querySelectorAll<HTMLElement>('a[role="menuitem"]');
 
     let isMenuOpen = false;
 
@@ -121,58 +121,88 @@ const isExternal = (href: string) => href.startsWith('http');
         menuIcon?.classList.add('hidden');
         closeIcon?.classList.remove('hidden');
         mobileMenuToggle?.setAttribute('aria-expanded', 'true');
-        menuItems?.forEach((item) => item.setAttribute('tabindex', '0'));
-        (menuItems?.[0] as HTMLElement | undefined)?.focus();
+        for (const item of menuItems ?? []) {
+          item.setAttribute('tabindex', '0');
+        }
+        menuItems?.item(0).focus();
       } else {
         mobileMenu?.classList.add('hidden');
         menuIcon?.classList.remove('hidden');
         closeIcon?.classList.add('hidden');
         mobileMenuToggle?.setAttribute('aria-expanded', 'false');
-        menuItems?.forEach(item => item.setAttribute('tabindex', '-1'));
+        for (const item of menuItems ?? []) {
+          item.setAttribute('tabindex', '-1');
+        }
         mobileMenuToggle?.focus();
       }
     }
 
     function closeMenu() {
-      if (isMenuOpen) toggleMenu();
+      if (isMenuOpen) {
+        toggleMenu();
+      }
     }
 
     mobileMenuToggle?.addEventListener('click', toggleMenu);
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isMenuOpen) closeMenu();
-    });
-
-    mobileMenu?.addEventListener('keydown', (e) => {
-      if (!isMenuOpen) return;
-      const items = Array.from(menuItems || []);
-      const idx = items.findIndex(item => item === document.activeElement);
-
-      switch (e.key) {
-        case 'ArrowDown':
-          e.preventDefault();
-          (items[(idx + 1) % items.length] as HTMLElement)?.focus();
-          break;
-        case 'ArrowUp':
-          e.preventDefault();
-          (items[(idx - 1 + items.length) % items.length] as HTMLElement)?.focus();
-          break;
-        case 'Home':
-          e.preventDefault();
-          (items[0] as HTMLElement)?.focus();
-          break;
-        case 'End':
-          e.preventDefault();
-          (items[items.length - 1] as HTMLElement)?.focus();
-          break;
-        case 'Tab':
-          if ((e.shiftKey && idx === 0) || (!e.shiftKey && idx === items.length - 1)) closeMenu();
-          break;
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isMenuOpen) {
+        closeMenu();
       }
     });
 
-    document.addEventListener('click', (e) => {
-      if (isMenuOpen && !mobileMenu?.contains(e.target as Node) && !mobileMenuToggle?.contains(e.target as Node)) {
+    mobileMenu?.addEventListener('keydown', (event) => {
+      if (!isMenuOpen) {
+        return;
+      }
+
+      const items = [...(menuItems ?? [])];
+      const index = items.findIndex((item) => item === document.activeElement);
+
+      switch (event.key) {
+        case 'ArrowDown': {
+          event.preventDefault();
+          items.at((index + 1) % items.length)?.focus();
+          break;
+        }
+        case 'ArrowUp': {
+          event.preventDefault();
+          items.at((index - 1 + items.length) % items.length)?.focus();
+          break;
+        }
+        case 'Home': {
+          event.preventDefault();
+          items.at(0)?.focus();
+          break;
+        }
+        case 'End': {
+          event.preventDefault();
+          items.at(-1)?.focus();
+          break;
+        }
+        case 'Tab': {
+          if (
+            (event.shiftKey && index === 0) ||
+            (!event.shiftKey && index === items.length - 1)
+          ) {
+            closeMenu();
+          }
+          break;
+        }
+        default: {
+          break;
+        }
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const { target } = event;
+      if (
+        target instanceof Node &&
+        isMenuOpen &&
+        !mobileMenu?.contains(target) &&
+        !mobileMenuToggle?.contains(target)
+      ) {
         closeMenu();
       }
     });

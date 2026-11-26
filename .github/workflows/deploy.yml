@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -18,14 +18,50 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Git
+      # The site goes in `site/` so `link:../rm3-shared/...` resolves to the sibling checkout.
+      - name: Checkout site
         uses: actions/checkout@v6
-      - name: Install and build site
-        uses: withastro/action@v5
         with:
-          # path: . # The root location of your Astro project inside the repository. (optional)
-          node-version: 24 # The Node version to use. Defaults to 20. (optional)
-          package-manager: pnpm@latest # Detected from lockfile. (optional)
+          path: site
+
+      - name: Checkout rm3-shared
+        uses: actions/checkout@v6
+        with:
+          repository: robmcguinness/rm3-shared
+          token: ${{ secrets.RM3_SHARED_TOKEN }}
+          path: rm3-shared
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            site/pnpm-lock.yaml
+            rm3-shared/pnpm-lock.yaml
+
+      - name: Install rm3-shared dependencies
+        working-directory: rm3-shared
+        run: pnpm install --frozen-lockfile
+
+      - name: Install site dependencies
+        working-directory: site
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        working-directory: site
+        run: pnpm build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/dist
 
   deploy:
     needs: build

@@ -1,0 +1,10 @@
+extends:
+  - node_modules/@rm3/lefthook-config/lefthook.yml
+
+# The shared lint job covers JS/TS; this repo also has Astro scripts.
+pre-commit:
+  jobs:
+    - name: oxlint-astro
+      glob: '*.astro'
+      run: pnpm exec oxlint --fix --max-warnings 0 {staged_files}
+      stage_fixed: true

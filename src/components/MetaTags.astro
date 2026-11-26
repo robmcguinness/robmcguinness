@@ -3,24 +3,17 @@ import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR, SITE_SOCIAL_HANDLE } from '@
 import { AstroSeo } from '@astrolib/seo';
 
 const {
-  title = SITE_TITLE,
-  image: _image,
   description = SITE_DESCRIPTION,
-  noindex = false,
+  image: _image,
   nofollow = false,
-  ogTitle = title,
+  noindex = false,
+  ogTitle,
   ogType = 'website',
+  title = SITE_TITLE,
 } = Astro.props;
 
-/**
- * Create a canonical URL based on the current path. This
- * is important for SEO and to avoid duplicate content issues.
- * @see {@link https://developers.google.com/search/docs/advanced/crawling/consolidate-duplicate-urls}
- * @example
- * For example, if your site is https://example.com and you're on /blog/post.html:
- * The canonical URL would become https://example.com/blog/post
- * An image path like "/images/preview.jpg" would become https://example.com/images/preview.jpg
- */
+const resolvedOgTitle = ogTitle ?? title;
+
 const image = _image && new URL(_image, Astro.site);
 const canonicalURL = new URL(
   Astro.url.pathname.replace(/\.html$/, ''),
@@ -46,14 +39,14 @@ const canonicalURL = new URL(
 	noindex={noindex}
 	nofollow={nofollow}
 	openGraph={{
-		title: ogTitle,
 		description,
-		url: canonicalURL.toString(),
-		type: ogType,
 		images: image ? [
 			{
 				url: image.toString(),
 			},
 		] : undefined,
+		title: resolvedOgTitle,
+		type: ogType,
+		url: canonicalURL.toString(),
 	}}
 />
