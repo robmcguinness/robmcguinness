@@ -85,25 +85,6 @@ const isExternal = (href: string) => href.startsWith('http');
 </nav>
 
 <script>
-  function toggleTheme() {
-    const isDark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-  }
-
-  function initThemeToggle() {
-    const themeToggle = document.querySelector<HTMLElement>('#theme-toggle');
-    const savedTheme = localStorage.getItem('theme');
-
-    if (
-      savedTheme === 'dark' ||
-      (!savedTheme && globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
-    ) {
-      document.documentElement.classList.add('dark');
-    }
-
-    themeToggle?.addEventListener('click', toggleTheme);
-  }
-
   function initMobileMenu() {
     const mobileMenuToggle = document.querySelector<HTMLElement>('#mobile-menu-toggle');
     const mobileMenu = document.querySelector<HTMLElement>('#mobile-menu');
@@ -208,6 +189,5 @@ const isExternal = (href: string) => href.startsWith('http');
     });
   }
 
-  initThemeToggle();
   initMobileMenu();
 </script>
