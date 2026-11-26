@@ -44,14 +44,14 @@ const isExternal = (href: string) => href.startsWith('http');
     <div class="flex items-center space-x-2">
       <button
         id="mobile-menu-toggle"
-        class="inline-flex items-center justify-center rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500 sm:hidden"
+        class="inline-grid place-items-center rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500 sm:hidden"
         aria-label="Toggle mobile menu"
         aria-expanded="false"
         aria-controls="mobile-menu"
         type="button"
       >
-        <Menu class="w-5 h-5 block" id="menu-icon" aria-hidden="true" />
-        <X class="w-5 h-5 hidden" id="close-icon" aria-hidden="true" />
+        <Menu class="w-5 h-5" id="menu-icon" aria-hidden="true" />
+        <X class="w-5 h-5" id="close-icon" aria-hidden="true" />
       </button>
     </div>
   </div>
@@ -88,8 +88,6 @@ const isExternal = (href: string) => href.startsWith('http');
   function initMobileMenu() {
     const mobileMenuToggle = document.querySelector<HTMLElement>('#mobile-menu-toggle');
     const mobileMenu = document.querySelector<HTMLElement>('#mobile-menu');
-    const menuIcon = document.querySelector<HTMLElement>('#menu-icon');
-    const closeIcon = document.querySelector<HTMLElement>('#close-icon');
     const menuItems = mobileMenu?.querySelectorAll<HTMLElement>('a[role="menuitem"]');
 
     let isMenuOpen = false;
@@ -99,8 +97,6 @@ const isExternal = (href: string) => href.startsWith('http');
 
       if (isMenuOpen) {
         mobileMenu?.classList.remove('hidden');
-        menuIcon?.classList.add('hidden');
-        closeIcon?.classList.remove('hidden');
         mobileMenuToggle?.setAttribute('aria-expanded', 'true');
         for (const item of menuItems ?? []) {
           item.setAttribute('tabindex', '0');
@@ -108,8 +104,6 @@ const isExternal = (href: string) => href.startsWith('http');
         menuItems?.item(0).focus();
       } else {
         mobileMenu?.classList.add('hidden');
-        menuIcon?.classList.remove('hidden');
-        closeIcon?.classList.add('hidden');
         mobileMenuToggle?.setAttribute('aria-expanded', 'false');
         for (const item of menuItems ?? []) {
           item.setAttribute('tabindex', '-1');

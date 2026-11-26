@@ -23,6 +23,8 @@
   --term-green: #4ade80;
   --term-red: #f87171;
   --term-cyan: var(--term-bright);
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 body.terminal {
@@ -200,6 +202,56 @@ a:not(nav a).post-link:focus {
   @apply no-underline text-inherit;
 }
 
+/* Mobile menu panel: fade + small drop from the nav bar. */
+#mobile-menu {
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    display 180ms allow-discrete;
+}
+
+#mobile-menu.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 120ms;
+}
+
+@starting-style {
+  #mobile-menu {
+    opacity: 0;
+  }
+}
+
+/* Mobile menu toggle: cross-fade hamburger <-> X in one grid cell. */
+#mobile-menu-toggle > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+#mobile-menu-toggle[aria-expanded='true'] #menu-icon,
+#mobile-menu-toggle[aria-expanded='false'] #close-icon {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #mobile-menu.hidden {
+    transform: translateY(-4px);
+  }
+
+  @starting-style {
+    #mobile-menu {
+      transform: translateY(-4px);
+    }
+  }
+
+  #mobile-menu-toggle[aria-expanded='true'] #menu-icon,
+  #mobile-menu-toggle[aria-expanded='false'] #close-icon {
+    transform: scale(0.9);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -213,5 +265,11 @@ a:not(nav a).post-link:focus {
   .terminal-caret {
     animation-duration: 1.1s !important;
     animation-iteration-count: infinite !important;
+  }
+
+  #mobile-menu,
+  #mobile-menu.hidden,
+  #mobile-menu-toggle > svg {
+    transition-duration: 150ms !important;
   }
 }
