@@ -1,0 +1,243 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expectNoA11yViolations, expectNoHorizontalOverflow } from './support/helpers.ts';
+
+type TermData = {
+  about: string;
+  experience: { company: string; positions: { from: string; title: string; to: string }[] }[];
+  files: { href: string; name: string; title: string }[];
+  whoami: string;
+};
+
+function terminal(page: Page) {
+  const shell = page.getByRole('region', { name: 'Interactive terminal' });
+  return {
+    completions: shell.getByLabel('Available commands'),
+    ghost: shell.locator('#term-ghost'),
+    input: shell.getByRole('textbox', { name: 'Terminal command input' }),
+    output: shell.getByRole('log'),
+    shell,
+  };
+}
+
+function isTermData(value: unknown): value is TermData {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'about' in value &&
+    'experience' in value &&
+    'files' in value &&
+    'whoami' in value
+  );
+}
+
+async function readTermData(page: Page): Promise<TermData> {
+  const json = await page.locator('#term-data').textContent();
+  const data: unknown = JSON.parse(json ?? '{}');
+  if (!isTermData(data)) {
+    throw new Error('#term-data does not match TermData');
+  }
+  return data;
+}
+
+async function run(page: Page, command: string): Promise<void> {
+  const { input } = terminal(page);
+  await input.fill(command);
+  await input.press('Enter');
+  await expect(input).toHaveValue('');
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+test.describe('terminal commands', () => {
+  test('whoami prints the author', async ({ page }) => {
+    const data = await readTermData(page);
+    const { output } = terminal(page);
+
+    await run(page, 'whoami');
+    await expect(output).toContainText('whoami');
+    await expect(output).toContainText(data.whoami);
+    await expectNoA11yViolations(page, 'terminal after whoami');
+  });
+
+  test('cat about.txt prints the about text', async ({ page }) => {
+    const data = await readTermData(page);
+
+    await run(page, 'cat about.txt');
+    await expect(terminal(page).output).toContainText(data.about);
+    await expectNoA11yViolations(page, 'terminal after cat about.txt');
+  });
+
+  test('cat experience.log prints every position', async ({ page }) => {
+    const data = await readTermData(page);
+    const { output } = terminal(page);
+    const positionCount = data.experience.reduce((sum, job) => sum + job.positions.length, 0);
+
+    await run(page, 'cat experience.log');
+    await expect(output).toContainText(`total ${positionCount}`);
+    for (const job of data.experience) {
+      await expect(output).toContainText(job.company);
+      for (const position of job.positions) {
+        await expect(output).toContainText(`# ${position.title}`);
+      }
+    }
+    await expectNoA11yViolations(page, 'terminal after cat experience.log');
+    await expectNoHorizontalOverflow(page, 'terminal after cat experience.log');
+  });
+
+  for (const command of ['ls', 'ls -la', 'ls -al']) {
+    test(`${command} lists blog posts as links`, async ({ page }) => {
+      const data = await readTermData(page);
+      const { output } = terminal(page);
+
+      await run(page, command);
+      await expect(output).toContainText(`total ${data.files.length}`);
+      for (const file of data.files) {
+        await expect(output.getByRole('link', { name: file.name })).toHaveAttribute(
+          'href',
+          file.href,
+        );
+      }
+      await expectNoA11yViolations(page, `terminal after ${command}`);
+      await expectNoHorizontalOverflow(page, `terminal after ${command}`);
+    });
+  }
+
+  test('a post link from ls opens the post', async ({ page }) => {
+    const data = await readTermData(page);
+    const [file] = data.files;
+    test.skip(!file, 'No blog posts');
+
+    await run(page, 'ls -la');
+    await terminal(page).output.getByRole('link', { name: file.name }).click();
+    await expect(page).toHaveURL(new RegExp(`${file.href}$`));
+    await expect(page.getByRole('heading', { level: 1, name: file.title })).toBeVisible();
+  });
+
+  const errors: [string, string][] = [
+    ['foo', 'zsh: command not found: foo'],
+    ['cat', 'cat: missing file operand'],
+    ['cat secrets.txt', 'cat: secrets.txt: No such file or directory'],
+    ['ls -R', "ls: unsupported option '-R'"],
+    ['whoami --help', 'usage: whoami'],
+  ];
+
+  test('prints errors for bad commands', async ({ page }) => {
+    const { output } = terminal(page);
+
+    for (const [command, message] of errors) {
+      await run(page, command);
+      await expect(output).toContainText(message);
+    }
+    await expectNoA11yViolations(page, 'terminal with error output');
+  });
+
+  test('ignores an empty command', async ({ page }) => {
+    await run(page, '   ');
+    await expect(terminal(page).output).toBeEmpty();
+  });
+
+  test('clear empties the output', async ({ page }) => {
+    const { output } = terminal(page);
+
+    await run(page, 'whoami');
+    await run(page, 'cat about.txt');
+    await expect(output.locator(':scope > div')).toHaveCount(2);
+
+    await run(page, 'clear');
+    await expect(output).toBeEmpty();
+  });
+
+  test('the output region is a polite live log', async ({ page }) => {
+    await expect(terminal(page).output).toHaveAttribute('aria-live', 'polite');
+  });
+});
+
+test.describe('terminal input aids', () => {
+  test('shows a ghost suggestion and accepts it with ArrowRight', async ({ page }) => {
+    const { ghost, input } = terminal(page);
+
+    await input.fill('who');
+    await expect(ghost).toHaveText('ami');
+    await expectNoA11yViolations(page, 'terminal ghost suggestion visible');
+    await input.press('ArrowRight');
+    await expect(input).toHaveValue('whoami');
+    await expect(ghost).toHaveText('');
+  });
+
+  test('accepts the ghost suggestion with End', async ({ page }) => {
+    const { input } = terminal(page);
+
+    await input.fill('cat e');
+    await input.press('End');
+    await expect(input).toHaveValue('cat experience.log');
+  });
+
+  test('Tab completes a single match', async ({ page }) => {
+    const { completions, input } = terminal(page);
+
+    await input.fill('who');
+    await input.press('Tab');
+    await expect(input).toHaveValue('whoami');
+    await expect(input).toBeFocused();
+    await expect(completions).toBeHidden();
+  });
+
+  test('Tab completes a shared prefix and lists the matches', async ({ page }) => {
+    const { completions, input } = terminal(page);
+
+    await input.fill('ca');
+    await input.press('Tab');
+    await expect(input).toHaveValue('cat ');
+    await expect(completions).toBeVisible();
+    await expect(completions.getByRole('button')).toHaveCount(2);
+    await expectNoA11yViolations(page, 'terminal completion list open');
+  });
+
+  test('a completion button fills the input', async ({ page }) => {
+    const { completions, input } = terminal(page);
+
+    await input.fill('c');
+    await input.press('Tab');
+    await expect(completions.getByRole('button')).toHaveCount(3);
+
+    await completions.getByRole('button', { name: /clear/ }).click();
+    await expect(input).toHaveValue('clear');
+    await expect(input).toBeFocused();
+    await expect(completions).toBeHidden();
+  });
+
+  test('Escape hides the completion list', async ({ page }) => {
+    const { completions, input } = terminal(page);
+
+    await input.fill('c');
+    await input.press('Tab');
+    await expect(completions).toBeVisible();
+    await input.press('Escape');
+    await expect(completions).toBeHidden();
+  });
+
+  test('a second Tab lets keyboard focus leave the input', async ({ page }) => {
+    const { completions, input } = terminal(page);
+
+    await input.focus();
+    await input.press('Tab');
+    await expect(completions.getByRole('button')).toHaveCount(5);
+    await expect(input).toBeFocused();
+
+    await input.press('Tab');
+    await expect(completions).toBeHidden();
+    await expect(input).not.toBeFocused();
+  });
+
+  test('clicking the terminal focuses the input', async ({ page }) => {
+    const { input, output } = terminal(page);
+
+    await run(page, 'whoami');
+    await input.blur();
+    await output.click();
+    await expect(input).toBeFocused();
+  });
+});

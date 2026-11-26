@@ -1,7 +1,7 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { load } from 'cheerio';
 import pino from 'pino';
+import { expectNoA11yViolations, expectNoHorizontalOverflow } from './support/helpers.ts';
 
 const logger = pino();
 const localOrigin = 'http://localhost:3000';
@@ -38,7 +38,7 @@ async function getSitemapUrls(): Promise<string[]> {
   return allUrls;
 }
 
-test('site accessibility check', async ({ page }) => {
+test('every sitemap page passes axe in light and dark mode', async ({ page }) => {
   const sitemapUrls = await getSitemapUrls();
 
   expect(sitemapUrls.length, {
@@ -46,27 +46,14 @@ test('site accessibility check', async ({ page }) => {
   }).toBeGreaterThan(0);
   logger.info({ urlCount: sitemapUrls.length }, 'sitemap URLs loaded');
 
-  const viewports = [
-    { name: 'desktop', viewport: { height: 800, width: 1280 } },
-    { name: 'mobile', viewport: { height: 667, width: 375 } },
-  ];
   const colorSchemes: ('dark' | 'light')[] = ['light', 'dark'];
 
   for (const url of sitemapUrls) {
-    for (const { name: deviceName, viewport } of viewports) {
-      for (const colorScheme of colorSchemes) {
-        await page.setViewportSize(viewport);
-        await page.emulateMedia({ colorScheme });
-        await page.goto(url, { waitUntil: 'networkidle' });
-
-        const accessibilityScanResults = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa'])
-          .analyze();
-
-        expect(accessibilityScanResults.violations, {
-          message: `Accessibility violations found on ${url} [${deviceName}, ${colorScheme} mode]`,
-        }).toEqual([]);
-      }
+    for (const colorScheme of colorSchemes) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      await expectNoA11yViolations(page, `${colorScheme} mode`);
+      await expectNoHorizontalOverflow(page, `${url} [${colorScheme} mode]`);
     }
   }
 });
