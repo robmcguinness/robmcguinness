@@ -10,32 +10,31 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --term-bg: #0a0d12;
-  --term-surface: #0f131a;
-  --term-titlebar: #12171f;
-  --term-border: #1e2530;
-  --term-fg: #cdd6e4;
-  --term-muted: #7d8698;
-  --term-green: #4ade80;
-  --term-cyan: #38bdf8;
-  --term-red: #ff6b66;
+  /* Neutral (zero-chroma) surfaces: depth comes from lightness steps. */
+  --term-bg: #0a0a0a;
+  --term-surface: #121212;
+  --term-raised: #1a1a1a;
+  --term-dot: #333333;
+  --term-fg: #d4d4d4;
+  --term-bright: #f5f5f5;
+  --term-muted: #8a8a8a;
+  /* Accents: orange (primary), green (prompt only). */
   --term-accent: var(--color-orange-500);
+  --term-green: #4ade80;
+  --term-red: #f87171;
+  --term-cyan: var(--term-bright);
 }
 
 body.terminal {
   font-family: var(--font-mono);
   background-color: var(--term-bg);
   color: var(--term-fg);
-  background-image: radial-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 
 .term-window {
-  border: 1px solid var(--term-border);
-  border-radius: 12px;
+  border-radius: 10px;
   background-color: var(--term-surface);
   overflow: hidden;
-  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8);
 }
 
 .term-titlebar {
@@ -43,8 +42,7 @@ body.terminal {
   align-items: center;
   gap: 0.5rem;
   padding: 0.65rem 1rem;
-  background-color: var(--term-titlebar);
-  border-bottom: 1px solid var(--term-border);
+  background-color: var(--term-raised);
 }
 
 .term-dots {
@@ -56,16 +54,7 @@ body.terminal {
   width: 0.72rem;
   height: 0.72rem;
   border-radius: 9999px;
-}
-
-.term-dot-red {
-  background-color: #ff5f57;
-}
-.term-dot-yellow {
-  background-color: #febc2e;
-}
-.term-dot-green {
-  background-color: #28c840;
+  background-color: var(--term-dot);
 }
 
 .term-title {
@@ -171,7 +160,7 @@ body.terminal {
   height: 1.05em;
   margin-left: 0.15ch;
   transform: translateY(0.12em);
-  background-color: var(--color-orange-500);
+  background-color: var(--term-accent);
   animation: caret-blink 1.1s steps(1) infinite;
 }
 
