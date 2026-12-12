@@ -9,62 +9,55 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 jobs:
+  ci:
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/ci.yml
+
   build:
+    permissions:
+      contents: read
+      packages: read
     runs-on: ubuntu-latest
     steps:
-      # The site goes in `site/` so `link:../rm3-shared/...` resolves to the sibling checkout.
-      - name: Checkout site
-        uses: actions/checkout@v6
-        with:
-          path: site
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - name: Checkout rm3-shared
-        uses: actions/checkout@v6
-        with:
-          repository: robmcguinness/rm3-shared
-          token: ${{ secrets.RM3_SHARED_TOKEN }}
-          path: rm3-shared
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+      - name: Setup pnpm & Node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
           version: 12
-          run_install: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: |
-            site/pnpm-lock.yaml
-            rm3-shared/pnpm-lock.yaml
-
-      - name: Install rm3-shared dependencies
-        working-directory: rm3-shared
-        run: pnpm install --frozen-lockfile
-
-      - name: Install site dependencies
-        working-directory: site
-        run: pnpm install --frozen-lockfile
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+        env:
+          pnpm_config__auth: |
+            {
+              "https://npm.pkg.github.com": {
+                "@robmcguinness": {
+                  "authToken": ${{ toJSON(github.token) }}
+                }
+              }
+            }
 
       - name: Build site
-        working-directory: site
         run: pnpm build
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: site/dist
+          path: dist
 
   deploy:
-    needs: build
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    needs: [ci, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -72,4 +65,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

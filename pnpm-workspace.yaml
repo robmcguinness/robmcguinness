@@ -4,3 +4,11 @@ allowBuilds:
   esbuild: true
   puppeteer: true
   sharp: true
+
+minimumReleaseAgeExclude:
+  - '@robmcguinness/*'
+
+registries:
+  https://npm.pkg.github.com/:
+    scopes:
+      - '@robmcguinness'

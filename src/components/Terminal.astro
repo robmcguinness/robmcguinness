@@ -116,6 +116,15 @@ const termData = {
     cmd: string;
     desc: string;
   }
+  type TerminalElements = {
+    complete: HTMLElement;
+    dataElement: HTMLScriptElement;
+    form: HTMLFormElement;
+    ghost: HTMLElement;
+    input: HTMLInputElement;
+    output: HTMLElement;
+    shell: HTMLElement;
+  }
 
   const COMMANDS: Command[] = [
     { cmd: "whoami", desc: "print user identity" },
@@ -176,18 +185,15 @@ const termData = {
     return COMMANDS.filter((candidate) => candidate.cmd.startsWith(normalizedValue));
   }
 
-  function initTerminal() {
-    const shell = document.querySelector<HTMLElement>("#term-shell");
-    const form = document.querySelector<HTMLFormElement>("#term-form");
-    const input = document.querySelector<HTMLInputElement>("#term-input");
-    const ghost = document.querySelector<HTMLElement>("#term-ghost");
-    const output = document.querySelector<HTMLElement>("#term-output");
-    const complete = document.querySelector<HTMLElement>("#term-complete");
-    const dataElement = document.querySelector<HTMLScriptElement>("#term-data");
-
-    if (!shell || !form || !input || !ghost || !output || !complete || !dataElement) {
-      return;
-    }
+  function mountTerminal({
+    complete,
+    dataElement,
+    form,
+    ghost,
+    input,
+    output,
+    shell,
+  }: TerminalElements) {
 
     let data: TermData;
     try {
@@ -432,6 +438,22 @@ const termData = {
     });
 
     refresh();
+  }
+
+  function initTerminal() {
+    const shell = document.querySelector<HTMLElement>("#term-shell");
+    const form = document.querySelector<HTMLFormElement>("#term-form");
+    const input = document.querySelector<HTMLInputElement>("#term-input");
+    const ghost = document.querySelector<HTMLElement>("#term-ghost");
+    const output = document.querySelector<HTMLElement>("#term-output");
+    const complete = document.querySelector<HTMLElement>("#term-complete");
+    const dataElement = document.querySelector<HTMLScriptElement>("#term-data");
+
+    if (!shell || !form || !input || !ghost || !output || !complete || !dataElement) {
+      return;
+    }
+
+    mountTerminal({ complete, dataElement, form, ghost, input, output, shell });
   }
 
   initTerminal();

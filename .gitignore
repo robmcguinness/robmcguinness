@@ -10,3 +10,10 @@ dist
 /artifacts
 /.roo
 /lefthook-local.yml
+
+# Local environment files
+.env
+.env.*
+.envrc
+!.env.example
+!.env.*.example

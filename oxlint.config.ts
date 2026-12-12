@@ -1,4 +1,4 @@
-import { nodeTestRulesOff, rm3Config } from '@rm3/oxlint-config';
+import { nodeTestRulesOff, rm3Config } from '@robmcguinness/oxlint-config';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({

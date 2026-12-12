@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  check:
+    permissions:
+      contents: read
+      packages: read
+    name: Check & Test
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup pnpm & Node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+        with:
+          version: 12
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+        env:
+          pnpm_config__auth: |
+            {
+              "https://npm.pkg.github.com": {
+                "@robmcguinness": {
+                  "authToken": ${{ toJSON(github.token) }}
+                }
+              }
+            }
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run checks and tests
+        run: pnpm check

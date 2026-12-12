@@ -1,5 +1,5 @@
 extends:
-  - node_modules/@rm3/lefthook-config/lefthook.yml
+  - node_modules/@robmcguinness/lefthook-config/lefthook.yml
 
 # The shared lint job covers JS/TS; this repo also has Astro scripts.
 pre-commit:
