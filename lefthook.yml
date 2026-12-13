@@ -8,3 +8,11 @@ pre-commit:
       glob: '*.astro'
       run: pnpm exec oxlint --fix --max-warnings 0 {staged_files}
       stage_fixed: true
+
+    - name: no-focused-spec-tests
+      glob: '*.spec.{ts,tsx}'
+      run: |
+        if grep -nE '\b(describe|test|it)\.only\(' {staged_files}; then
+          echo 'Remove .only before committing — it skips the rest of the suite.'
+          exit 1
+        fi
