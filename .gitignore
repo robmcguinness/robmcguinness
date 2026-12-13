@@ -8,6 +8,7 @@ dist
 /blob-report/
 /playwright/.cache/
 /artifacts
+/.claude/settings.local.json
 /.roo
 /lefthook-local.yml
 
