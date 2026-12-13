@@ -8,8 +8,8 @@
     "clean": "rm -rf dist node_modules",
     "preview": "pnpm build && astro preview --port 3000",
     "check": "lefthook run check --no-tty",
-    "typecheck": "astro check",
-    "test": "playwright test --reporter=line",
+    "typecheck": "astro sync && tsc --noEmit --runExternalCode",
+    "test": "playwright test",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "lint:a11y:local": "playwright test --project=chromium -x",
@@ -18,23 +18,24 @@
     "hooks:install": "lefthook install"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.12",
     "@astrojs/compiler-rs": "^0.6.0",
     "@lucide/astro": "^1.90.0",
-    "accessible-astro-components": "^5.9.0",
-    "typescript": "^7.0.2"
+    "accessible-astro-components": "^5.9.0"
   },
   "devDependencies": {
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "@astrolib/seo": "1.0.0-beta.8",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@robmcguinness/lefthook-config": "^1.0.0",
     "@robmcguinness/oxfmt-config": "^1.0.0",
     "@robmcguinness/oxlint-config": "^1.0.0",
+    "@robmcguinness/typescript-config": "^1.0.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/html-escaper": "^3.0.4",
     "@types/node": "^26.6.12",
     "astro": "^7.5.1",
     "axe-html-reporter": "^2.2.11",
@@ -46,7 +47,8 @@
     "pino": "^10.4.0",
     "sharp": "^0.35.6",
     "start-server-and-test": "^3.0.13",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.1-rc"
   },
   "engines": {
     "node": ">=24.0.0",

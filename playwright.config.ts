@@ -16,7 +16,7 @@ export default defineConfig({
       use: { ...devices['Pixel 7'] },
     },
   ],
-  reporter: isCI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'html',
+  reporter: isCI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'line',
   retries: isCI ? 2 : 0,
   testDir: './tests',
   use: {
