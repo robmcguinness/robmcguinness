@@ -8,15 +8,6 @@ export default defineConfig({
   compressHTML: true,
   fonts: [
     {
-      cssVariable: '--font-inter',
-      fallbacks: ['sans-serif'],
-      name: 'Inter',
-      provider: fontProviders.google(),
-      styles: ['normal', 'italic'],
-      subsets: ['latin'],
-      weights: [400, 500, 600, 700],
-    },
-    {
       cssVariable: '--font-jetbrains',
       fallbacks: ['monospace'],
       name: 'JetBrains Mono',

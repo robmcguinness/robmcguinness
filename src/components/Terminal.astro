@@ -1,4 +1,5 @@
 ---
+import { CornerDownLeft } from "@lucide/astro";
 import { getCollection } from "astro:content";
 import { SITE_ABOUT, SITE_AUTHOR } from "@/constants.mjs";
 
@@ -20,9 +21,11 @@ const fmtDate = (date: Date) => dateFormatter.format(date);
 
 const files = posts.map((post) => ({
   date: fmtDate(new Date(post.data.publishDate)),
+  description: post.data.description,
   href: `/blog/${post.id}`,
   name: `${post.id}.md`,
-  size: `${Math.max(1, Math.round(post.data.title.length / 8) + 1)}.0K`,
+  size: `${new TextEncoder().encode(post.body).length}B`,
+  tags: post.data.tags,
   title: post.data.title,
 }));
 
@@ -48,25 +51,28 @@ const termData = {
 
 <section
   id="term-shell"
-  class="term-shell pt-12 pb-2"
+  class="term-shell pt-6"
   aria-label="Interactive terminal"
 >
-  <div class="rounded-md px-4 py-4" style="background-color: var(--term-raised);">
+  <div>
     <div id="term-output" class="space-y-2 text-sm" role="log" aria-live="polite"></div>
 
     <form id="term-form" class="text-sm" autocomplete="off" novalidate>
+      <p id="term-help" class="sr-only">Type help to list commands. Escape returns to browsing. Press Enter to run. Right arrow accepts suggestions. Tab completes a command. Down arrow browses matches. Tab again moves on.</p>
       <div class="term-line flex items-baseline gap-2">
-        <span class="shrink-0" aria-hidden="true">
+        <span class="shrink-0 term-prefix" aria-hidden="true">
           <span class="tok-muted">rob@mcguinness</span><span class="tok-muted"
             >:</span
           ><span class="tok-cyan">~</span><span class="tok-green"> $</span>
         </span>
         <span class="terminal-caret idle-caret" aria-hidden="true"></span>
-        <span class="term-typed inline-flex items-baseline min-w-0">
+        <span class="term-typed flex flex-1 items-baseline min-w-0">
           <input
             id="term-input"
             class="term-input"
             type="text"
+            placeholder="type help"
+            aria-describedby="term-help"
             spellcheck="false"
             autocapitalize="off"
             autocorrect="off"
@@ -75,49 +81,35 @@ const termData = {
           />
           <span id="term-ghost" class="term-ghost" aria-hidden="true"></span>
         </span>
+        <button type="submit" aria-label="Run command"><CornerDownLeft size={17} aria-hidden="true"/></button>
       </div>
       <div
         id="term-complete"
         class="term-complete text-sm"
-        aria-label="Available commands"
+        role="group" aria-label="Available commands"
         hidden
       ></div>
     </form>
   </div>
 
-  <script type="application/json" id="term-data" set:html={JSON.stringify(termData)}
+  <span id="theme-status" class="sr-only" role="status"></span>
+  <script type="application/json" id="term-data" set:html={JSON.stringify(termData).replaceAll("<", "\\u003c")}
   ></script>
 </section>
 
 <script>
-  type TermFile = {
-    date: string;
-    href: string;
-    name: string;
-    size: string;
-    title: string;
-  }
-  type TermPosition = {
-    from: string;
-    title: string;
-    to: string;
-  }
-  type TermJob = {
-    company: string;
-    positions: TermPosition[];
-  }
-  type TermData = {
-    about: string;
-    experience: TermJob[];
-    files: TermFile[];
-    whoami: string;
-  }
+  import { terminalArt } from "./terminalArt.ts";
+  import type { TermData } from "./shellTools.ts";
+  import { runShellTool } from "./shellTools.ts";
+  import { cycleTheme, setupKeyboard } from "./terminalSession.ts";
+
   type Command = {
     cmd: string;
     desc: string;
   }
   type TerminalElements = {
     complete: HTMLElement;
+    dataElement: HTMLScriptElement;
     form: HTMLFormElement;
     ghost: HTMLElement;
     input: HTMLInputElement;
@@ -126,6 +118,17 @@ const termData = {
   }
 
   const COMMANDS: Command[] = [
+    { cmd: "help", desc: "show commands" },
+    { cmd: "history", desc: "show commands from this page" },
+    { cmd: "grep", desc: "search posts, e.g. grep astro" },
+    { cmd: "man rob", desc: "read the manual" },
+    { cmd: "tree", desc: "browse site files" },
+    { cmd: "uptime", desc: "estimate career duration" },
+    { cmd: "theme", desc: "cycle amber, ocean and violet" },
+    { cmd: "neofetch", desc: "show profile and system info" },
+    { cmd: "matrix", desc: "watch digital rain" },
+    { cmd: "git log", desc: "trace my career" },
+    { cmd: "fortune", desc: "get a developer fortune" },
     { cmd: "whoami", desc: "print user identity" },
     { cmd: "ls -la", desc: "list blog posts" },
     { cmd: "cat about.txt", desc: "read the about file" },
@@ -158,14 +161,6 @@ const termData = {
     return prefix;
   }
 
-  function promptPrefix(): HTMLElement {
-    const span = createElement("span", "shrink-0");
-    span.setAttribute("aria-hidden", "true");
-    span.innerHTML =
-      '<span class="tok-muted">rob@mcguinness</span><span class="tok-muted">:</span><span class="tok-cyan">~</span><span class="tok-green"> $</span>';
-    return span;
-  }
-
   function suggestionFor(value: string): string {
     if (value === "" || value !== value.replace(/^\s+/, "")) {
       return "";
@@ -184,18 +179,15 @@ const termData = {
     return COMMANDS.filter((candidate) => candidate.cmd.startsWith(normalizedValue));
   }
 
-  function initTerminal() {
-    const shell = document.querySelector<HTMLElement>("#term-shell");
-    const form = document.querySelector<HTMLFormElement>("#term-form");
-    const input = document.querySelector<HTMLInputElement>("#term-input");
-    const ghost = document.querySelector<HTMLElement>("#term-ghost");
-    const output = document.querySelector<HTMLElement>("#term-output");
-    const complete = document.querySelector<HTMLElement>("#term-complete");
-    const dataElement = document.querySelector<HTMLScriptElement>("#term-data");
-
-    if (!shell || !form || !input || !ghost || !output || !complete || !dataElement) {
-      return;
-    }
+  function mountTerminal({
+    complete,
+    dataElement,
+    form,
+    ghost,
+    input,
+    output,
+    shell,
+  }: TerminalElements) {
 
     let data: TermData;
     try {
@@ -204,13 +196,12 @@ const termData = {
       return;
     }
 
-    mountTerminal({ complete, form, ghost, input, output, shell }, data);
-  }
-
-  function mountTerminal(
-    { complete, form, ghost, input, output, shell }: TerminalElements,
-    data: TermData,
-  ) {
+    if (location.pathname.startsWith("/blog")) {
+      for (const file of data.files) {
+        COMMANDS.push({cmd: `cat ${file.name}`, desc: file.title});
+      }
+      COMMANDS.push({cmd:"cd ..", desc:"go up one directory"});
+    }
 
     function runWhoami(): HTMLElement[] {
       return [createElement("div", undefined, data.whoami)];
@@ -225,6 +216,13 @@ const termData = {
       }
       if (argument === "experience.log") {
         return runExperience();
+      }
+      const file = data.files.find(item => item.name === argument);
+      if (file) {
+        const link = document.createElement("a");
+        link.href = file.href;
+        link.textContent = file.title;
+        return [link, createElement("div", "tok-muted", file.description)];
       }
       return [createElement("div", "tok-red", `cat: ${argument}: No such file or directory`)];
     }
@@ -280,10 +278,70 @@ const termData = {
       return lines;
     }
 
+    function runDisplayCommand(command: string): HTMLElement[] | undefined {
+      if (command === "matrix" || command === "sl") {
+        return [terminalArt(command)];
+      }
+      if (command === "theme") {
+        const theme = cycleTheme();
+        return [createElement("div", "tok-green", `Theme: ${theme}`)];
+      }
+      if (command === "neofetch") {
+        const [current] = data.experience;
+        return [
+          createElement("div", "tok-green", data.whoami),
+          createElement("div", undefined, `${current.positions[0].title} @ ${current.company}`),
+          createElement("div", undefined, "Stack: Astro / TypeScript / Tailwind"),
+          createElement("div", undefined, `Theme: ${document.documentElement.dataset.theme ?? "amber"}`),
+        ];
+      }
+      return undefined;
+    }
+
     function execute(raw: string): HTMLElement[] {
       const command = raw.trim().replaceAll(/\s+/g, " ");
       if (command === "") {
         return [];
+      }
+
+      const display = runDisplayCommand(command) ?? runShellTool(command, data, commands);
+      if (display) {
+        return display;
+      }
+      if (command === "git log" || command === "git log --oneline --career") {
+        return data.experience.flatMap(({company, positions}) =>
+          positions.map(({from, title}) => {
+            const row = createElement("div");
+            row.append(createElement("span", "tok-accent", `* ${from}`), `  ${company} / ${title}`);
+            return row;
+          }),
+        );
+      }
+      if (command === "vim" || command === "vi") {
+        return [createElement("div", "tok-green", "Relax. I already typed :q! for you.")];
+      }
+      if (command === "make me a sandwich") {
+        return [createElement("div", "tok-red", "Permission denied. Try sudo.")];
+      }
+      if (command === "help") {
+        const hints = createElement("div", "tok-muted", "NORMAL — / opens the prompt, j/k move through the page. INSERT — ↑/↓ recall commands, Esc returns. Toggle shortcuts in the status bar.");
+        return [hints, ...COMMANDS.map(({cmd,desc}) => {
+          const row = createElement("div");
+          row.append(createElement("span", "tok-green", cmd), ` — ${desc}`);
+          return row;
+        })];
+      }
+      if (command === "fortune") {
+        const fortunes = [
+          "Your next bug will disappear when you explain it to a duck.",
+          "A flaky test will reveal a very punctual race condition.",
+          "You will find the missing semicolon in another language.",
+          "A small refactor will save future you a long afternoon.",
+        ];
+        return [createElement("div", "tok-green", fortunes[Math.floor(Math.random()*fortunes.length)])];
+      }
+      if (command === "sudo make me a sandwich") {
+        return [createElement("div", "tok-green", "Okay. 🥪")];
       }
 
       const [name, ...rest] = command.split(" ");
@@ -309,30 +367,18 @@ const termData = {
     function appendEntry(raw: string) {
       const entry = createElement("div", "space-y-1");
       const line = createElement("div", "flex items-baseline gap-2");
-      line.append(promptPrefix(), createElement("span", "min-w-0 break-all", raw));
+      const prefix = shell.querySelector(".term-prefix");
+      if (prefix) {
+        line.append(prefix.cloneNode(true));
+      }
+      line.append(createElement("span", "min-w-0 break-all", raw));
       entry.append(line, ...execute(raw));
       output.append(entry);
     }
 
-    const mirror = document.createElement("span");
-    mirror.setAttribute("aria-hidden", "true");
-    mirror.style.cssText =
-      "position:absolute;left:-9999px;top:-9999px;white-space:pre;visibility:hidden;";
-    const computedStyle = getComputedStyle(input);
-    mirror.style.fontFamily = computedStyle.fontFamily;
-    mirror.style.fontSize = computedStyle.fontSize;
-    mirror.style.fontWeight = computedStyle.fontWeight;
-    mirror.style.letterSpacing = computedStyle.letterSpacing;
-    document.body.append(mirror);
-
-    function sizeInput() {
-      mirror.textContent = input.value;
-      input.style.width = `${mirror.offsetWidth + 3}px`;
-    }
-
     function refresh() {
-      sizeInput();
       ghost.textContent = suggestionFor(input.value);
+      input.style.width = ghost.textContent ? `${input.value.length}ch` : "100%";
     }
 
     function acceptSuggestion(): boolean {
@@ -373,7 +419,7 @@ const termData = {
     function handleTab(): boolean {
       const typed = input.value.replace(/^\s+/, "");
       const matches = matchesFor(input.value);
-      if (matches.length === 0) {
+      if (!complete.hidden || matches.length === 0 || matches.some(item => item.cmd === input.value)) {
         return false;
       }
 
@@ -392,26 +438,82 @@ const termData = {
         showComplete(matches);
         return true;
       }
-      if (complete.hidden) {
-        showComplete(matches);
-        return true;
+      showComplete(matches);
+      return true;
+    }
+
+    complete.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") {
+        return;
       }
       hideComplete();
-      return false;
+      input.focus();
+    });
+
+    input.addEventListener("blur", (event) => {
+      if (event.relatedTarget instanceof Node && complete.contains(event.relatedTarget)) {
+        return;
+      }
+      hideComplete();
+    });
+
+    setupKeyboard(input);
+    const commands: string[] = [];
+    let cursor = 0;
+    let draft = "";
+
+    for (const shortcut of document.querySelectorAll<HTMLButtonElement>("[data-command]")) {
+      shortcut.addEventListener("click", () => {
+        input.value = shortcut.dataset.command ?? "";
+        form.requestSubmit();
+      });
     }
 
     input.addEventListener("input", () => {
+      cursor = commands.length;
       hideComplete();
       refresh();
     });
 
+    function recallCommand(direction: number) {
+      if (cursor === commands.length) {
+        draft = input.value;
+      }
+      cursor = Math.max(0, Math.min(commands.length, cursor + direction));
+      input.value = commands[cursor] ?? draft;
+      refresh();
+    }
+
     input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !complete.hidden) {
+        event.preventDefault();
+        hideComplete();
+        return;
+      }
+      if (event.ctrlKey && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        output.replaceChildren();
+        hideComplete();
+        return;
+      }
+      if (complete.hidden && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+        event.preventDefault();
+        recallCommand(event.key === "ArrowUp" ? -1 : 1);
+        return;
+      }
+      handleCompletionKey(event);
+    });
+
+    function handleCompletionKey(event: KeyboardEvent) {
       const atEnd =
         input.selectionStart === input.value.length &&
         input.selectionEnd === input.value.length;
-      if (event.key === "Tab" && handleTab()) {
+      if (event.key === "ArrowDown" && !complete.hidden) {
         event.preventDefault();
-      } else if (event.key === "Escape") {
+        complete.querySelector("button")?.focus();
+      } else if (event.key === "Tab" && !event.shiftKey && handleTab()) {
+        event.preventDefault();
+      } else if (event.key === "Tab" || event.key === "Escape") {
         hideComplete();
       } else if (
         ((event.key === "ArrowRight" && atEnd) || event.key === "End") &&
@@ -419,26 +521,38 @@ const termData = {
       ) {
         event.preventDefault();
       }
-    });
+    }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const raw = input.value;
       const command = raw.trim().replaceAll(/\s+/g, " ");
       hideComplete();
+      for (const art of output.querySelectorAll(".term-art")) {
+        art.classList.add("finished");
+      }
+      if (command && commands.at(-1) !== command) {
+        commands.push(command);
+      }
+      cursor = commands.length;
+      if (command === "cd .." && location.pathname.startsWith("/blog")) {
+        location.assign(location.pathname === "/blog" ? "/" : "/blog");
+        return;
+      }
+      input.value = "";
+      refresh();
+      input.focus({preventScroll:true});
       if (command === "clear") {
         output.replaceChildren();
       } else if (command !== "") {
         appendEntry(raw);
       }
-      input.value = "";
-      refresh();
       input.scrollIntoView({ block: "nearest" });
     });
 
     shell.addEventListener("click", (event) => {
       const { target } = event;
-      if (target instanceof HTMLElement && target.closest("a")) {
+      if (target instanceof Element && target.closest("a, button")) {
         return;
       }
       if ((globalThis.getSelection()?.toString() || "").length > 0) {
@@ -448,6 +562,22 @@ const termData = {
     });
 
     refresh();
+  }
+
+  function initTerminal() {
+    const shell = document.querySelector<HTMLElement>("#term-shell");
+    const form = document.querySelector<HTMLFormElement>("#term-form");
+    const input = document.querySelector<HTMLInputElement>("#term-input");
+    const ghost = document.querySelector<HTMLElement>("#term-ghost");
+    const output = document.querySelector<HTMLElement>("#term-output");
+    const complete = document.querySelector<HTMLElement>("#term-complete");
+    const dataElement = document.querySelector<HTMLScriptElement>("#term-data");
+
+    if (!shell || !form || !input || !ghost || !output || !complete || !dataElement) {
+      return;
+    }
+
+    mountTerminal({ complete, dataElement, form, ghost, input, output, shell });
   }
 
   initTerminal();

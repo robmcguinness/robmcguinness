@@ -224,7 +224,7 @@ test.describe('terminal input aids', () => {
 
     await input.focus();
     await input.press('Tab');
-    await expect(completions.getByRole('button')).toHaveCount(5);
+    await expect(completions.getByRole('button')).toHaveCount(16);
     await expect(input).toBeFocused();
 
     await input.press('Tab');
@@ -240,4 +240,166 @@ test.describe('terminal input aids', () => {
     await output.click();
     await expect(input).toBeFocused();
   });
+});
+
+test('a completed command lets Tab move to Run and Shift+Tab move back', async ({ page }) => {
+  const { input, shell } = terminal(page);
+  await input.fill('who');
+  await input.press('Tab');
+  await input.press('Tab');
+  await expect(shell.getByRole('button', { name: 'Run command' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(input).toBeFocused();
+  await input.press('Shift+Tab');
+  await expect(input).not.toBeFocused();
+});
+
+test('keyboard users can select a suggestion and run help', async ({ page }) => {
+  const { completions, input, output } = terminal(page);
+  await input.focus();
+  await input.press('Tab');
+  await input.press('ArrowDown');
+  await expect(completions.getByRole('button').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(input).toHaveValue('help');
+  await input.press('Enter');
+  await expect(output).toContainText('fortune');
+  await expectNoA11yViolations(page, 'help');
+});
+
+test('terminal works at 320px with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await run(page, 'sudo make me a sandwich');
+  await expect(terminal(page).output).toContainText('🥪');
+  await run(page, 'fortune');
+  await expect(terminal(page).output.locator('.tok-green').last()).toHaveText(/.+/);
+  await run(page, 'cat experience.log');
+  await expectNoHorizontalOverflow(page, 'narrow terminal');
+});
+
+test('animated commands have accessible descriptions and clear together', async ({ page }) => {
+  const { output } = terminal(page);
+  await run(page, 'matrix');
+  await expect(output.getByRole('img', { name: /hexadecimal/ })).toBeVisible();
+  await run(page, 'sl');
+  await expect(output.getByRole('img', { name: /locomotive/ })).toBeVisible();
+  await expectNoHorizontalOverflow(page, 'terminal art');
+  await expectNoA11yViolations(page, 'terminal art');
+  await run(page, 'clear');
+  await expect(output).toBeEmpty();
+});
+
+test('displayed commands, shell history, themes and clearing', async ({ page }) => {
+  const { input, output } = terminal(page);
+  await page.getByRole('button', { name: 'Run whoami' }).click();
+  await expect(output).toContainText('Rob McGuinness');
+  await run(page, 'neofetch');
+  await input.fill('unfinished');
+  await input.press('ArrowUp');
+  await expect(input).toHaveValue('neofetch');
+  await input.press('ArrowDown');
+  await expect(input).toHaveValue('unfinished');
+  await input.press('Control+l');
+  await expect(output).toBeEmpty();
+  for (const theme of ['ocean', 'violet', 'amber']) {
+    await run(page, 'theme');
+    await expect(output).toContainText(`Theme: ${theme}`);
+    await expectNoA11yViolations(page, theme);
+  }
+});
+
+test('search covers post titles, descriptions and tags', async ({ page }) => {
+  const { output } = terminal(page);
+  for (const phrase of ['SWITCHING', 'bootstrap', 'web development']) {
+    await run(page, `grep ${phrase}`);
+    await expect(output.getByRole('link', { name: 'Switching to Astro' })).toHaveAttribute(
+      'href',
+      '/blog/switching-to-astro',
+    );
+    await run(page, 'clear');
+  }
+  await run(page, 'grep');
+  await expect(output).toContainText('Usage: grep');
+  await run(page, 'grep nonexistent');
+  await expect(output).toContainText('No posts match');
+  await run(page, 'history');
+  await expect(output).toContainText('1  grep SWITCHING');
+});
+
+test('manual, site tree, uptime and hidden commands', async ({ page }) => {
+  const { output } = terminal(page);
+  await run(page, 'man rob');
+  await expect(output).toContainText('SYNOPSIS');
+  await run(page, 'tree');
+  await expect(output.getByRole('link', { name: 'switching-to-astro.md' })).toHaveAttribute(
+    'href',
+    '/blog/switching-to-astro',
+  );
+  await run(page, 'uptime');
+  await expect(output).toContainText(/\d+ years, \d+ months?, \d+ days?/);
+  await run(page, 'git blame');
+  await expect(output).toContainText("It's always DNS.");
+  await run(page, 'sudo su');
+  await expect(output).toContainText('Nice try.');
+  await expectNoHorizontalOverflow(page, 'manual and tree');
+  await expectNoA11yViolations(page, 'manual and tree');
+});
+
+test('normal mode shortcuts navigate, return focus and can be disabled', async ({ page }) => {
+  const { input } = terminal(page);
+  await page.keyboard.press('j');
+  await page.keyboard.press('j');
+  const name = page.getByRole('heading', { level: 1 });
+  await expect(name).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(input).toBeFocused();
+  await input.press('Escape');
+  await expect(name).toBeFocused();
+  await page.keyboard.press('k');
+  await expect(page.getByRole('button', { name: 'Run whoami' })).toBeFocused();
+  await page.getByRole('button', { name: 'Single-key shortcuts' }).click();
+  await page.reload();
+  await page.keyboard.press('/');
+  await expect(input).not.toBeFocused();
+  await expectNoHorizontalOverflow(page, 'shortcuts off');
+});
+
+test('themes survive navigation and the Konami code unlocks CRT', async ({ page }) => {
+  await run(page, 'theme');
+  await page.goto('/blog');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'ocean');
+  for (const key of [
+    'ArrowUp',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowLeft',
+    'ArrowRight',
+    'b',
+    'a',
+  ]) {
+    await page.keyboard.press(key);
+  }
+  await expect(root).toHaveAttribute('data-theme', 'crt');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'crt');
+  await expectNoA11yViolations(page, 'CRT');
+  await run(page, 'theme');
+  await expect(root).toHaveAttribute('data-theme', 'amber');
+});
+
+test('removed commands stay out of help and return the unknown command message', async ({
+  page,
+}) => {
+  const { output } = terminal(page);
+  await run(page, 'help');
+  await expect(output).not.toContainText(/\b(?:donut|burn|exit)\b/);
+  for (const command of ['donut', 'burn', 'exit']) {
+    await run(page, command);
+    await expect(output).toContainText(`command not found: ${command}`);
+  }
 });

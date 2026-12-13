@@ -9,3 +9,7 @@ minimumReleaseAgeExclude:
   - '@robmcguinness/oxfmt-config@1.0.0'
   - '@robmcguinness/oxlint-config@1.0.0'
   - '@robmcguinness/typescript-config@1.0.0'
+registries:
+  https://npm.pkg.github.com/:
+    scopes:
+      - '@robmcguinness'

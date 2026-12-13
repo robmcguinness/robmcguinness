@@ -1,5 +1,6 @@
 ---
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR, SITE_SOCIAL_HANDLE } from '@/constants.mjs';
+import flameUrl from '../assets/flame.svg?url';
 import { AstroSeo } from '@astrolib/seo';
 
 const {
@@ -14,7 +15,7 @@ const {
 
 const resolvedOgTitle = ogTitle ?? title;
 
-const image = _image && new URL(_image, Astro.site);
+const image = new URL(_image || "/social.png", Astro.site);
 const canonicalURL = new URL(
   Astro.url.pathname.replace(/\.html$/, ''),
   Astro.site,
@@ -26,11 +27,15 @@ const canonicalURL = new URL(
 <meta name="author" content={SITE_AUTHOR}>
 <meta name="twitter:site" content={SITE_SOCIAL_HANDLE}>
 <meta name="twitter:creator" content={SITE_SOCIAL_HANDLE}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content={image.href}>
+{!_image && <meta name="twitter:image:alt" content="Pixel flame beside Rob McGuinness, engineering leadership and code" />}
+<meta name="twitter:title" content={resolvedOgTitle}>
 <meta name="twitter:description" content={description}>
 <meta name="x-build-time" content={(new Date()).toUTCString()}>
 
 <link rel="sitemap" href="/sitemap-index.xml">
-<link rel="icon" type="image/svg+xml" sizes="any"        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>"/>
+<link rel="icon" type="image/svg+xml" sizes="any" href={flameUrl} />
 
 <AstroSeo
 	title={title}
@@ -40,11 +45,11 @@ const canonicalURL = new URL(
 	nofollow={nofollow}
 	openGraph={{
 		description,
-		images: image ? [
+		images: [
 			{
 				url: image.toString(),
 			},
-		] : undefined,
+		],
 		title: resolvedOgTitle,
 		type: ogType,
 		url: canonicalURL.toString(),

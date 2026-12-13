@@ -86,6 +86,7 @@ test.describe('mobile navigation', () => {
     await expect(menu).toBeVisible();
     await expect(items).toHaveCount(5);
     await expect(items.first()).toBeFocused();
+    await expect(menu).toHaveCSS('opacity', '1');
     await expectNoA11yViolations(page, 'mobile menu open');
 
     await toggle.click();
@@ -158,6 +159,7 @@ test.describe('mobile navigation', () => {
       'aria-current',
       'page',
     );
+    await expect(page.getByRole('menu')).toHaveCSS('opacity', '1');
     await expectNoA11yViolations(page, 'mobile menu open on blog');
   });
 });

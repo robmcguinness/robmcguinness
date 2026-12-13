@@ -1,6 +1,6 @@
 ---
 import { NAVIGATION_LINKS } from "@/constants.mjs";
-import { ExternalLink, Menu, X } from "@lucide/astro";
+import { ArrowUpRight, Menu, X } from "@lucide/astro";
 
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
 
@@ -18,7 +18,7 @@ function isActiveLink(href: string) {
 const isExternal = (href: string) => href.startsWith('http');
 ---
 <nav class="font-mono" aria-label="Main navigation">
-  <div class="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
+  <div class="directory px-4 md:px-8 py-2 flex items-center">
     <a href="/" class="text-sm font-bold no-underline hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500" aria-label="~/rm3 home">
       <span class="tok-green">~/</span><span class="tok-accent">rm3</span>
     </a>
@@ -28,30 +28,30 @@ const isExternal = (href: string) => href.startsWith('http');
         NAVIGATION_LINKS.map((item) => (
           <a
             href={item.href}
-            class={`inline-flex items-center rounded-md text-sm font-medium transition-colors no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 px-3 py-1.5 ${
+            class={`inline-flex items-center rounded-md text-sm font-medium transition-colors no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 px-2 py-1.5 ${
               isActiveLink(item.href) ? "text-orange-500" : "hover:text-orange-500"
             }`}
             aria-current={!isExternal(item.href) && isActiveLink(item.href) ? "page" : undefined}
             {...(isExternal(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             {item.name}
-            {isExternal(item.href) && <ExternalLink class="ml-1 w-3.5 h-3.5" aria-hidden="true" />}
+            {isExternal(item.href) && <ArrowUpRight class="ml-1 w-3.5 h-3.5" aria-hidden="true" />}
           </a>
         ))
       }
     </div>
 
-    <div class="flex items-center space-x-2">
+    <div class="flex items-center ml-auto sm:hidden">
       <button
         id="mobile-menu-toggle"
-        class="inline-flex items-center justify-center rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500 sm:hidden"
+        class="inline-grid place-items-center rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500 sm:hidden"
         aria-label="Toggle mobile menu"
         aria-expanded="false"
         aria-controls="mobile-menu"
         type="button"
       >
-        <Menu class="w-5 h-5 block" id="menu-icon" aria-hidden="true" />
-        <X class="w-5 h-5 hidden" id="close-icon" aria-hidden="true" />
+        <Menu class="w-5 h-5" id="menu-icon" aria-hidden="true" />
+        <X class="w-5 h-5" id="close-icon" aria-hidden="true" />
       </button>
     </div>
   </div>
@@ -76,7 +76,7 @@ const isExternal = (href: string) => href.startsWith('http');
             {...(isExternal(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             {item.name}
-            {isExternal(item.href) && <ExternalLink class="ml-1 w-3.5 h-3.5" aria-hidden="true" />}
+            {isExternal(item.href) && <ArrowUpRight class="ml-1 w-3.5 h-3.5" aria-hidden="true" />}
           </a>
         ))
       }
@@ -85,30 +85,9 @@ const isExternal = (href: string) => href.startsWith('http');
 </nav>
 
 <script>
-  function toggleTheme() {
-    const isDark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-  }
-
-  function initThemeToggle() {
-    const themeToggle = document.querySelector<HTMLElement>('#theme-toggle');
-    const savedTheme = localStorage.getItem('theme');
-
-    if (
-      savedTheme === 'dark' ||
-      (!savedTheme && globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
-    ) {
-      document.documentElement.classList.add('dark');
-    }
-
-    themeToggle?.addEventListener('click', toggleTheme);
-  }
-
   function initMobileMenu() {
     const mobileMenuToggle = document.querySelector<HTMLElement>('#mobile-menu-toggle');
     const mobileMenu = document.querySelector<HTMLElement>('#mobile-menu');
-    const menuIcon = document.querySelector<HTMLElement>('#menu-icon');
-    const closeIcon = document.querySelector<HTMLElement>('#close-icon');
     const menuItems = mobileMenu?.querySelectorAll<HTMLElement>('a[role="menuitem"]');
 
     let isMenuOpen = false;
@@ -118,8 +97,6 @@ const isExternal = (href: string) => href.startsWith('http');
 
       if (isMenuOpen) {
         mobileMenu?.classList.remove('hidden');
-        menuIcon?.classList.add('hidden');
-        closeIcon?.classList.remove('hidden');
         mobileMenuToggle?.setAttribute('aria-expanded', 'true');
         for (const item of menuItems ?? []) {
           item.setAttribute('tabindex', '0');
@@ -127,8 +104,6 @@ const isExternal = (href: string) => href.startsWith('http');
         menuItems?.item(0).focus();
       } else {
         mobileMenu?.classList.add('hidden');
-        menuIcon?.classList.remove('hidden');
-        closeIcon?.classList.add('hidden');
         mobileMenuToggle?.setAttribute('aria-expanded', 'false');
         for (const item of menuItems ?? []) {
           item.setAttribute('tabindex', '-1');
@@ -208,6 +183,5 @@ const isExternal = (href: string) => href.startsWith('http');
     });
   }
 
-  initThemeToggle();
   initMobileMenu();
 </script>
