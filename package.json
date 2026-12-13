@@ -7,7 +7,7 @@
     "build": "astro build",
     "clean": "rm -rf dist node_modules",
     "preview": "pnpm build && astro preview --port 3000",
-    "check": "lefthook run check --no-tty",
+    "check": "astro sync && lefthook run check --no-tty",
     "typecheck": "astro sync && tsc --noEmit --runExternalCode",
     "test": "playwright test",
     "lint": "oxlint",
