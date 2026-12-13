@@ -116,6 +116,14 @@ const termData = {
     cmd: string;
     desc: string;
   }
+  type TerminalElements = {
+    complete: HTMLElement;
+    form: HTMLFormElement;
+    ghost: HTMLElement;
+    input: HTMLInputElement;
+    output: HTMLElement;
+    shell: HTMLElement;
+  }
 
   const COMMANDS: Command[] = [
     { cmd: "whoami", desc: "print user identity" },
@@ -195,6 +203,14 @@ const termData = {
     } catch {
       return;
     }
+
+    mountTerminal({ complete, form, ghost, input, output, shell }, data);
+  }
+
+  function mountTerminal(
+    { complete, form, ghost, input, output, shell }: TerminalElements,
+    data: TermData,
+  ) {
 
     function runWhoami(): HTMLElement[] {
       return [createElement("div", undefined, data.whoami)];

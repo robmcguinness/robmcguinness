@@ -1,4 +1,4 @@
-import { rm3Fmt } from '@rm3/oxfmt-config';
+import { rm3Fmt } from '@robmcguinness/oxfmt-config';
 import { defineConfig } from 'oxfmt';
 
 export default defineConfig({
