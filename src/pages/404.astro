@@ -16,13 +16,10 @@ const meta = {
       <h1 class="text-4xl font-bold tok-cyan">404</h1>
     </div>
     <p class="tok-red break-all">fish: command not found: <span id="missing-path">page</span></p>
+    <script is:inline>
+      document.querySelector("#missing-path").textContent = location.pathname;
+    </script>
     <p class="my-4">This page doesn’t exist. Try <code class="tok-accent">tree</code> to list the available pages.</p>
     <a href="/" class="inline-block py-3"><span class="tok-green">$</span> cd ~ <span class="tok-muted"># Go home</span></a>
   </section>
 </PageLayout>
-<script>
-  const path = document.querySelector("#missing-path");
-  if (path) {
-    path.textContent = location.pathname;
-  }
-</script>

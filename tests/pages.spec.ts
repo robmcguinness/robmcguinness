@@ -61,6 +61,7 @@ test.describe('404 page', () => {
     const response = await page.goto('/this-page-does-not-exist');
 
     expect(response?.status()).toBe(404);
+    await expect(page.locator('#missing-path')).toHaveText('/this-page-does-not-exist');
     await expect(page.getByRole('heading', { level: 1, name: '404' })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expectNoA11yViolations(page, '404 page');

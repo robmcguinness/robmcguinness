@@ -110,7 +110,7 @@ const meta = { description: SITE_ABOUT, title: "Rob McGuinness Personal Website"
   ol {margin-top:.45rem}
   li {display:grid;grid-template-columns:5ch 18ch minmax(0,1fr) auto;align-items:baseline;gap:1.2rem;padding:.28rem 0 .28rem 1.65rem;font-size:.875rem;position:relative}
   .marker {position:absolute;left:7px;top:.95rem;height:100%;pointer-events:none}
-  .wire {position:absolute;top:0;height:100%;width:2px;background:var(--term-dot)}
+  .wire {container-type:size;position:absolute;top:0;height:100%;width:2px;background:var(--term-dot)}
   .dot {position:absolute;left:-4px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--term-muted);box-shadow:0 0 0 3px var(--term-surface)}
   .flame {position:absolute;left:-11px;top:-15px;width:24px;height:24px;transform-origin:50% 90%}
   .flame :global(path:last-child) {display:none}
@@ -144,8 +144,8 @@ const meta = { description: SITE_ABOUT, title: "Rob McGuinness Personal Website"
   }
   .paused .flame :global(svg), .paused .flame::after {animation-play-state:paused}
   @keyframes travel {
-    from {opacity:1;top:100%;transform:translateY(-4px)}
-    to {opacity:1;top:0;transform:translateY(-4px)}
+    from {opacity:1;transform:translateY(calc(100cqh - 4px))}
+    to {opacity:1;transform:translateY(-4px)}
   }
   @keyframes glow {
     0% {background:var(--term-muted)}
