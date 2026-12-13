@@ -11,6 +11,7 @@ concurrency:
 
 permissions:
   contents: read
+  packages: read
   pages: write
   id-token: write
 
@@ -18,18 +19,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # The site goes in `site/` so `link:../rm3-shared/...` resolves to the sibling checkout.
-      - name: Checkout site
+      - name: Checkout
         uses: actions/checkout@v6
-        with:
-          path: site
-
-      - name: Checkout rm3-shared
-        uses: actions/checkout@v6
-        with:
-          repository: robmcguinness/rm3-shared
-          token: ${{ secrets.RM3_SHARED_TOKEN }}
-          path: rm3-shared
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -41,27 +32,22 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@robmcguinness'
           cache: pnpm
-          cache-dependency-path: |
-            site/pnpm-lock.yaml
-            rm3-shared/pnpm-lock.yaml
 
-      - name: Install rm3-shared dependencies
-        working-directory: rm3-shared
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Install site dependencies
-        working-directory: site
-        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build site
-        working-directory: site
         run: pnpm build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: site/dist
+          path: dist
 
   deploy:
     needs: build

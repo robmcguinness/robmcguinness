@@ -4,3 +4,8 @@ allowBuilds:
   esbuild: true
   puppeteer: true
   sharp: true
+minimumReleaseAgeExclude:
+  - '@robmcguinness/lefthook-config@1.0.0'
+  - '@robmcguinness/oxfmt-config@1.0.0'
+  - '@robmcguinness/oxlint-config@1.0.0'
+  - '@robmcguinness/typescript-config@1.0.0'
