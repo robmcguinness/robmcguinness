@@ -501,3 +501,38 @@ button:focus-visible {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+#shortcuts {
+  cursor: pointer;
+  min-height: 32px;
+}
+#shortcuts:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: -4px;
+}
+.mode[aria-pressed='false']::before {
+  content: 'KEYS OFF';
+}
+main [tabindex='-1']:focus-visible,
+#main-content:focus-visible {
+  outline: 2px solid var(--term-accent);
+  outline-offset: 2px;
+}
+:root[data-theme='crt'] {
+  --term-bg: #020904;
+  --term-surface: #051008;
+  --term-raised: #0d2212;
+  --term-dot: #244c2c;
+  --term-fg: #97ff97;
+  --term-muted: #86c58a;
+  --term-green: #65ff91;
+  --term-accent: #beff74;
+  --term-bright: #ccffd0;
+  --color-orange-500: #beff74;
+}
+[data-theme='crt'] .term-window {
+  text-shadow: 0 0 6px #4aff5b55;
+  background-image: repeating-linear-gradient(transparent 0 2px, #56ff7309 2px 3px);
+}
+[data-theme='crt'] #shortcuts {
+  text-shadow: none;
+}

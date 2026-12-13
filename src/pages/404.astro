@@ -1,5 +1,6 @@
 ---
 import PageLayout from "../layouts/Layout.astro";
+import BlogMark from "../components/BlogMark.astro";
 
 const meta = {
   description: "The page you're looking for doesn't exist.",
@@ -9,16 +10,19 @@ const meta = {
 ---
 
 <PageLayout {meta}>
-  <section class="py-24 text-center">
-    <h1 class="text-6xl font-bold mb-4">404</h1>
-    <p class="text-xl tok-muted mb-8">
-      The page you're looking for doesn't exist.
-    </p>
-    <a
-      href="/"
-      class="inline-flex items-center px-4 py-2 text-lg font-medium rounded-md bg-orange-700 text-white no-underline hover:bg-orange-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
-    >
-      Go home
-    </a>
+  <section class="py-10">
+    <div class="flex items-center gap-4 mb-5">
+      <BlogMark />
+      <h1 class="text-4xl font-bold tok-cyan">404</h1>
+    </div>
+    <p class="tok-red break-all">fish: command not found: <span id="missing-path">page</span></p>
+    <p class="my-4">This page doesn’t exist. Try <code class="tok-accent">tree</code> to list the available pages.</p>
+    <a href="/" class="inline-block py-3"><span class="tok-green">$</span> cd ~ <span class="tok-muted"># Go home</span></a>
   </section>
 </PageLayout>
+<script>
+  const path = document.querySelector("#missing-path");
+  if (path) {
+    path.textContent = location.pathname;
+  }
+</script>

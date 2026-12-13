@@ -16,6 +16,17 @@ const directory = path === "/" ? "" : path;
 <!doctype html>
 <html lang="en" class="dark" style="color-scheme: dark;">
   <head>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("rm3.theme");
+        if (theme === "amber" || theme === "ocean" || theme === "violet" || theme === "crt") {
+          document.documentElement.dataset.theme = theme;
+        }
+        if (localStorage.getItem("rm3.shortcuts") === "off") {
+          document.documentElement.dataset.shortcuts = "off";
+        }
+      } catch { document.documentElement.dataset.preferences = "temporary"; }
+    </script>
     <MetaTags {...meta}/>
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-jetbrains" preload />
@@ -35,13 +46,13 @@ const directory = path === "/" ? "" : path;
         </div>
         <Navigation />
         <div class="px-4 md:px-8 pb-5">
-          <main id="main-content">
+          <main id="main-content" tabindex="-1">
             <slot />
           </main>
           <Footer />
         </div>
-        <div class="statusline" aria-hidden="true">
-          <span class="mode"></span>
+        <div class="statusline">
+          <button type="button" id="shortcuts" class="mode" aria-label="Single-key shortcuts" aria-pressed="true"></button>
           <span class="truncate">{filename ? <span class="hidden sm:inline">~/portfolio/blog/</span> : `~/portfolio${directory}`}{filename}</span>
           <span class="ml-auto flex items-center gap-2 shrink-0"><GitBranch size={14}/> main</span>
           <span class="hidden sm:block">UTF-8</span>

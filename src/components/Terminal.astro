@@ -25,6 +25,7 @@ const files = posts.map((post) => ({
   href: `/blog/${post.id}`,
   name: `${post.id}.md`,
   size: `${new TextEncoder().encode(post.body).length}B`,
+  tags: post.data.tags,
   title: post.data.title,
 }));
 
@@ -57,7 +58,7 @@ const termData = {
     <div id="term-output" class="space-y-2 text-sm" role="log" aria-live="polite"></div>
 
     <form id="term-form" class="text-sm" autocomplete="off" novalidate>
-      <p id="term-help" class="sr-only">Type help to list commands. Press Enter to run. Right arrow accepts suggestions. Tab completes a command. Down arrow browses matches. Tab again moves on.</p>
+      <p id="term-help" class="sr-only">Type help to list commands. Escape returns to browsing. Press Enter to run. Right arrow accepts suggestions. Tab completes a command. Down arrow browses matches. Tab again moves on.</p>
       <div class="term-line flex items-baseline gap-2">
         <span class="shrink-0 term-prefix" aria-hidden="true">
           <span class="tok-muted">rob@mcguinness</span><span class="tok-muted"
@@ -91,36 +92,17 @@ const termData = {
     </form>
   </div>
 
+  <span id="theme-status" class="sr-only" role="status"></span>
   <script type="application/json" id="term-data" set:html={JSON.stringify(termData).replaceAll("<", "\\u003c")}
   ></script>
 </section>
 
 <script>
   import { terminalArt } from "./terminalArt.ts";
+  import type { TermData } from "./shellTools.ts";
+  import { runShellTool } from "./shellTools.ts";
+  import { cycleTheme, setupKeyboard } from "./terminalSession.ts";
 
-  type TermFile = {
-    date: string;
-    description: string;
-    href: string;
-    name: string;
-    size: string;
-    title: string;
-  }
-  type TermPosition = {
-    from: string;
-    title: string;
-    to: string;
-  }
-  type TermJob = {
-    company: string;
-    positions: TermPosition[];
-  }
-  type TermData = {
-    about: string;
-    experience: TermJob[];
-    files: TermFile[];
-    whoami: string;
-  }
   type Command = {
     cmd: string;
     desc: string;
@@ -137,9 +119,13 @@ const termData = {
 
   const COMMANDS: Command[] = [
     { cmd: "help", desc: "show commands" },
+    { cmd: "history", desc: "show commands from this page" },
+    { cmd: "grep", desc: "search posts, e.g. grep astro" },
+    { cmd: "man rob", desc: "read the manual" },
+    { cmd: "tree", desc: "browse site files" },
+    { cmd: "uptime", desc: "estimate career duration" },
     { cmd: "theme", desc: "cycle amber, ocean and violet" },
     { cmd: "neofetch", desc: "show profile and system info" },
-    { cmd: "donut", desc: "spin an ASCII torus" },
     { cmd: "matrix", desc: "watch digital rain" },
     { cmd: "git log", desc: "trace my career" },
     { cmd: "fortune", desc: "get a developer fortune" },
@@ -293,15 +279,11 @@ const termData = {
     }
 
     function runDisplayCommand(command: string): HTMLElement[] | undefined {
-      if (command === "donut" || command === "matrix" || command === "sl") {
+      if (command === "matrix" || command === "sl") {
         return [terminalArt(command)];
       }
       if (command === "theme") {
-        const themes = ["amber", "ocean", "violet"];
-        const root = document.documentElement;
-        const current = themes.indexOf(root.dataset.theme ?? "amber");
-        const theme = themes[(current + 1) % themes.length];
-        root.dataset.theme = theme;
+        const theme = cycleTheme();
         return [createElement("div", "tok-green", `Theme: ${theme}`)];
       }
       if (command === "neofetch") {
@@ -322,7 +304,7 @@ const termData = {
         return [];
       }
 
-      const display = runDisplayCommand(command);
+      const display = runDisplayCommand(command) ?? runShellTool(command, data, commands);
       if (display) {
         return display;
       }
@@ -342,11 +324,12 @@ const termData = {
         return [createElement("div", "tok-red", "Permission denied. Try sudo.")];
       }
       if (command === "help") {
-        return COMMANDS.map(({cmd,desc}) => {
+        const hints = createElement("div", "tok-muted", "NORMAL — / opens the prompt, j/k move through the page. INSERT — ↑/↓ recall commands, Esc returns. Toggle shortcuts in the status bar.");
+        return [hints, ...COMMANDS.map(({cmd,desc}) => {
           const row = createElement("div");
           row.append(createElement("span", "tok-green", cmd), ` — ${desc}`);
           return row;
-        });
+        })];
       }
       if (command === "fortune") {
         const fortunes = [
@@ -474,6 +457,7 @@ const termData = {
       hideComplete();
     });
 
+    setupKeyboard(input);
     const commands: string[] = [];
     let cursor = 0;
     let draft = "";
@@ -501,6 +485,11 @@ const termData = {
     }
 
     input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !complete.hidden) {
+        event.preventDefault();
+        hideComplete();
+        return;
+      }
       if (event.ctrlKey && event.key.toLowerCase() === "l") {
         event.preventDefault();
         output.replaceChildren();
@@ -509,9 +498,13 @@ const termData = {
       }
       if (complete.hidden && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
         event.preventDefault();
-    recallCommand(event.key === "ArrowUp" ? -1 : 1);
+        recallCommand(event.key === "ArrowUp" ? -1 : 1);
         return;
       }
+      handleCompletionKey(event);
+    });
+
+    function handleCompletionKey(event: KeyboardEvent) {
       const atEnd =
         input.selectionStart === input.value.length &&
         input.selectionEnd === input.value.length;
@@ -528,7 +521,7 @@ const termData = {
       ) {
         event.preventDefault();
       }
-    });
+    }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -546,14 +539,14 @@ const termData = {
         location.assign(location.pathname === "/blog" ? "/" : "/blog");
         return;
       }
+      input.value = "";
+      refresh();
+      input.focus({preventScroll:true});
       if (command === "clear") {
         output.replaceChildren();
       } else if (command !== "") {
         appendEntry(raw);
       }
-      input.value = "";
-      refresh();
-      input.focus({preventScroll:true});
       input.scrollIntoView({ block: "nearest" });
     });
 
