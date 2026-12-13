@@ -1,92 +1,252 @@
 ---
-import { Building2 } from "@lucide/astro"
-import { Image } from "astro:assets";
-import type { ImageMetadata } from "astro";
+import { Pause, Play, RotateCcw, SkipForward } from "@lucide/astro";
+import Flame from "../assets/flame.svg";
+import BootMark from "../components/BootMark.astro";
 import PageLayout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import { SITE_ABOUT } from "@/constants.mjs";
 
-const jobGroups = await getCollection("jobs");
-
-const imageModules = import.meta.glob<{ default: ImageMetadata }>(
-  "../assets/images/*.{jpeg,jpg,png,webp,avif}",
-  { eager: true }
-);
-
-const imageMap = new Map<string, ImageMetadata>();
-for (const [path, mod] of Object.entries(imageModules)) {
-  const filename = path.split("/").at(-1) ?? path;
-  imageMap.set(filename, mod.default);
-}
-
-const meta = {
-  description:
-    "Articles and thoughts on web development, JavaScript, and developer experience.",
-  title: 'Rob McGuinness Personal Website',
-};
-
+const jobs = await getCollection("jobs");
+const roles = jobs.toSorted((a,b) => a.data.id - b.data.id)
+  .flatMap(({data}) => data.positions.map(position => ({...position, company:data.company})));
+const step = 4000 / Math.max(1, roles.length - 1);
+const meta = { description: SITE_ABOUT, title: "Rob McGuinness Personal Website" };
 ---
 
-<PageLayout meta={meta}>
-  <section class="py-10 md:py-14 space-y-8">
-    <div>
-      <p class="text-sm mb-3">
-        <span class="tok-green">$</span> <span class="tok-accent">whoami</span>
-      </p>
-      <h1 class="text-4xl md:text-5xl font-bold text-wrap-balance">
-        Rob McGuinness
-      </h1>
+<PageLayout {meta}>
+  <section class="intro">
+    <button data-command="whoami" aria-label="Run whoami">
+      <span class="tok-green">$</span> <span class="tok-accent boot-command">whoami</span>
+    </button>
+    <div class="session">
+      <BootMark />
+      <div class="identity">
+        <h1>Rob McGuinness</h1>
+        <div>{roles[0].title} @ {roles[0].company}</div>
+        <div class="tok-muted">~/Workspaces/robmcguinness</div>
+      </div>
     </div>
-
-    <div>
-      <p class="text-sm mb-3">
-        <span class="tok-green">$</span> <span class="tok-accent">cat</span> <span class="tok-cyan">about.txt</span>
-      </p>
-      <p class="text-lg md:text-xl max-w-2xl leading-relaxed" style="color: var(--term-fg);">
-        {SITE_ABOUT}
-      </p>
-    </div>
+    <button data-command="cat about.txt" aria-label="Run cat about.txt">
+      <span class="tok-green">$</span> <span class="tok-accent">cat</span> about.txt
+    </button>
+    <p>{SITE_ABOUT}</p>
   </section>
 
-  <section>
-    <p class="text-sm mb-6">
-      <span class="tok-green">$</span> <span class="tok-accent">cat</span> <span class="tok-cyan">experience.log</span>
-    </p>
-    <div class="space-y-8">
-      {
-        jobGroups.map((jobGroup) => {
-          const { company, positions, logo } = jobGroup.data;
-          const logoImage = logo ? imageMap.get(logo) : undefined;
-
-          return (
-            <div>
-              <div class="flex items-center gap-3 mb-3">
-                {logoImage ? (
-                  <Image src={logoImage} alt={company + ' logo'} width={28} height={28} class="w-7 h-7 rounded" />
-                ) : (
-                  <Building2 class="w-5 h-5 tok-muted" aria-hidden="true" />
-                )}
-                <h2 class="text-base font-bold">
-                  <span class="tok-muted">~/</span><span class="tok-cyan">{company}</span>
-                </h2>
-              </div>
-
-              <div class="ml-10 space-y-2">
-                {positions.map((position) => (
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 class="font-medium">
-                      <span class="tok-green">›</span> {position.title}
-                    </h3>
-                    <span class="text-xs tok-muted whitespace-nowrap">
-                      {position.from} – {position.to}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })
-      }
+  <section id="experience" aria-labelledby="work">
+    <h2 class="sr-only" id="work">Experience</h2>
+    <div class="commands">
+      <button data-command="git log --oneline --career" aria-label="Run git log --oneline --career">
+        <span class="tok-green">$</span> <span class="tok-accent">git log</span> --oneline --career
+      </button>
+      <div class="timeline">
+        <button type="button" class="motion" aria-label="Pause flame" title="Pause flame">
+          <Pause size={14} aria-hidden="true" />
+          <Play size={14} aria-hidden="true" />
+        </button>
+        <button type="button" class="replay" aria-label="Replay career timeline" title="Replay career timeline">
+          <RotateCcw size={15} aria-hidden="true" />
+          <SkipForward size={15} aria-hidden="true" />
+        </button>
+      </div>
     </div>
+    <ol style={`--step:${step}ms`}>
+      {roles.map(({company,title,from,to}, index) => (
+        <li style={`--arrival:${(roles.length - index - 1) * step}ms`}>
+          <span class="marker" aria-hidden="true">
+            {index < roles.length - 1 && <span class="wire"><i class="spark"></i></span>}
+            <span class="dot"></span>
+            {to === "Now" && <span class="flame"><Flame width="100%" height="100%" /></span>}
+          </span>
+          <span class="year" title={from + " – " + to}>
+            <span aria-hidden="true">{from.slice(-4)}</span>
+            <span class="sr-only">{from} – {to}</span>
+          </span>
+          <span class="employer">{company}</span>
+          <h3>{title}</h3>
+          {to === "Now" && <span class="head tok-green" aria-label="Current role">HEAD</span>}
+        </li>
+      ))}
+    </ol>
   </section>
 </PageLayout>
+
+<style>
+  .intro {padding:1.45rem 0 1rem}
+  button {font-size:.9rem;cursor:pointer;min-height:2.25rem;text-align:left}
+  button:hover {text-decoration:underline;text-underline-offset:4px}
+  .session {
+    display:grid;
+    grid-template-columns:5rem 1fr;
+    gap:1.35rem;
+    align-items:center;
+    margin:.55rem 0 1.3rem;
+  }
+  .identity {font-size:.95rem;line-height:1.6;overflow-wrap:anywhere}
+  h1 {color:var(--term-bright);font-size:2rem;line-height:1.3;font-weight:700;letter-spacing:-.045em;margin-bottom:.12rem}
+  @media(max-width:40rem) {
+    .session {grid-template-columns:clamp(2.8rem,15vw,5rem) 1fr;gap:.85rem}
+    .identity {font-size:clamp(.68rem,2.9vw,.9rem)}
+    h1 {font-size:clamp(1.1rem,5.45vw,1.75rem)}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .identity > * {animation:load-line 250ms var(--ease-out) 300ms backwards}
+    .identity > :nth-child(2) {animation-delay:480ms}
+    .identity > :nth-child(3) {animation-delay:660ms}
+  }
+  @keyframes load-line {
+    from {clip-path:inset(0 100% 0 0);transform:translateX(-4px)}
+    to {clip-path:inset(0);transform:translateX(0)}
+  }
+  .intro p {max-width:72ch;line-height:1.65;margin-top:.25rem}
+  .commands,.timeline {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .timeline {gap:.5rem;font-size:.8rem;margin-left:auto}
+  .timeline button {display:grid;place-items:center;width:2rem;color:var(--term-muted)}
+  .timeline button:hover {color:var(--term-accent)}
+  #experience:not(.playing) .replay :last-child,
+  .playing .replay :first-child,
+  #experience:not(.paused) .motion :last-child,
+  .paused .motion :first-child {display:none}
+  #experience:not(.lit) .motion {visibility:hidden}
+  ol {margin-top:.45rem}
+  li {display:grid;grid-template-columns:5ch 18ch minmax(0,1fr) auto;align-items:baseline;gap:1.2rem;padding:.28rem 0 .28rem 1.65rem;font-size:.875rem;position:relative}
+  .marker {position:absolute;left:7px;top:.95rem;height:100%;pointer-events:none}
+  .wire {position:absolute;top:0;height:100%;width:2px;background:var(--term-dot)}
+  .dot {position:absolute;left:-4px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--term-muted);box-shadow:0 0 0 3px var(--term-surface)}
+  .flame {position:absolute;left:-11px;top:-15px;width:24px;height:24px;transform-origin:50% 90%}
+  .flame :global(path:last-child) {display:none}
+  #experience:not(.playing,.waiting) .marker:has(.flame) .dot,
+  .waiting .flame, .playing .flame {display:none}
+  .playing .spark {
+    position:absolute;top:0;left:-3px;width:8px;height:8px;border-radius:50%;
+    background:#fffbc5;box-shadow:0 0 4px 2px #ffbf47,0 0 12px 3px #ff682c;
+    z-index:1;animation:travel var(--step) linear calc(var(--arrival) - var(--step));
+    opacity:0;
+  }
+  .playing .spark::after {
+    content:"";position:absolute;left:2px;top:8px;width:4px;height:19px;
+    background:linear-gradient(#ffdc63,#ff6626,transparent);
+  }
+  .playing .dot {animation:glow 690ms ease-out var(--arrival) both}
+  .playing .dot::before {
+    content:"";position:absolute;left:4px;top:4px;width:2px;height:2px;
+    box-shadow:-6px -8px #ffed8c,5px -6px #ff862b,-7px 3px #ffad2b,6px 5px #ffeb7e;
+    animation:scatter 340ms ease-out var(--arrival) both;
+  }
+  .lit .flame {animation:catch 320ms var(--ease-out)}
+  .lit .flame :global(svg) {
+    transform-origin:50% 90%;
+    filter:drop-shadow(0 0 4px #ff731e77);
+    animation:dance 950ms steps(3) infinite;
+  }
+  .lit .flame::after {
+    content:"";position:absolute;left:45%;top:15%;width:3px;height:3px;background:#ffbc45;
+    animation:ember 1.35s steps(12) infinite;
+  }
+  .paused .flame :global(svg), .paused .flame::after {animation-play-state:paused}
+  @keyframes travel {
+    from {opacity:1;top:100%;transform:translateY(-4px)}
+    to {opacity:1;top:0;transform:translateY(-4px)}
+  }
+  @keyframes glow {
+    0% {background:var(--term-muted)}
+    8% {background:#fff9ab;box-shadow:0 0 10px 3px #ff8733;transform:scale(1.25)}
+    45% {background:#ff7839}
+    100% {background:var(--term-muted)}
+  }
+  @keyframes scatter {
+    0%,100% {opacity:0}
+    10% {opacity:1}
+    from {transform:scale(.45)}
+    to {transform:scale(1.7) rotate(22deg)}
+  }
+  @keyframes catch {from {transform:scale(.35)} 65% {transform:scale(1.25)}}
+  @keyframes dance {
+    25% {transform:scale(.97,1.12) skew(-5deg)}
+    50% {transform:scale(1.06,.89) skew(3deg)}
+    75% {transform:scale(.94,1.06) skew(5deg)}
+  }
+  @keyframes ember {
+    0%,80%,100% {opacity:0}
+    25% {opacity:1}
+    80%,100% {transform:translate(5px,-12px)}
+  }
+  .employer {color:var(--term-bright);font-weight:500}
+  .year {color:var(--term-muted)}
+  .head {font-size:.78rem}
+  @media(max-width:48rem){
+    li {grid-template-columns:4ch 1fr auto;gap:.12rem .9rem;padding-block:.4rem}
+    h3 {grid-column:2/-1;grid-row:2}
+    .head {grid-column:3;grid-row:1}
+    .intro p {font-size:.9rem}
+  }
+  @media(prefers-reduced-motion:reduce), (scripting:none) {
+    .timeline {display:none}
+  }
+</style>
+
+<script>
+  function label(button: HTMLButtonElement, text: string) {
+    button.title = text;
+    button.setAttribute("aria-label", text);
+  }
+
+  function setupTimeline(section: HTMLElement) {
+    const list = section.querySelector("ol");
+    const replay = section.querySelector<HTMLButtonElement>(".replay");
+    const motion = section.querySelector<HTMLButtonElement>(".motion");
+    const lastSpark = list?.querySelector(".spark");
+    if (!list || !replay || !motion || !lastSpark) {
+      return;
+    }
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    const finish = (lit: boolean) => {
+      section.classList.remove("playing", "paused", "waiting");
+      section.classList.toggle("lit", lit);
+      label(replay, "Replay career timeline");
+      label(motion, "Pause flame");
+    };
+
+    const play = () => {
+      if (reduced.matches) {
+        return;
+      }
+      section.classList.remove("lit", "paused", "waiting");
+      section.classList.add("playing");
+      label(replay, "Skip career timeline");
+    };
+
+    const threshold = Math.min(0.65, innerHeight * 0.6 / list.offsetHeight);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < threshold) {
+        return;
+      }
+      observer.disconnect();
+      play();
+    }, {threshold});
+    if (!reduced.matches) {
+      section.classList.add("waiting");
+      observer.observe(list);
+    }
+
+    lastSpark.addEventListener("animationend", () => finish(true));
+    reduced.addEventListener("change", () => finish(false));
+    replay.addEventListener("click", () => {
+      observer.disconnect();
+      if (section.classList.contains("playing")) {
+        finish(false);
+      } else {
+        play();
+      }
+    });
+    motion.addEventListener("click", () => {
+      const paused = section.classList.toggle("paused");
+      label(motion, paused ? "Resume flame" : "Pause flame");
+    });
+  }
+
+  const experience = document.querySelector<HTMLElement>("#experience");
+  if (experience) {
+    setupTimeline(experience);
+  }
+</script>

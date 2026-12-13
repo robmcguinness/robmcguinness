@@ -224,7 +224,7 @@ test.describe('terminal input aids', () => {
 
     await input.focus();
     await input.press('Tab');
-    await expect(completions.getByRole('button')).toHaveCount(5);
+    await expect(completions.getByRole('button')).toHaveCount(12);
     await expect(input).toBeFocused();
 
     await input.press('Tab');
@@ -240,4 +240,73 @@ test.describe('terminal input aids', () => {
     await output.click();
     await expect(input).toBeFocused();
   });
+});
+
+test('a completed command lets Tab move to Run and Shift+Tab move back', async ({ page }) => {
+  const { input, shell } = terminal(page);
+  await input.fill('who');
+  await input.press('Tab');
+  await input.press('Tab');
+  await expect(shell.getByRole('button', { name: 'Run command' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(input).toBeFocused();
+  await input.press('Shift+Tab');
+  await expect(input).not.toBeFocused();
+});
+
+test('keyboard users can select a suggestion and run help', async ({ page }) => {
+  const { completions, input, output } = terminal(page);
+  await input.focus();
+  await input.press('Tab');
+  await input.press('ArrowDown');
+  await expect(completions.getByRole('button').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(input).toHaveValue('help');
+  await input.press('Enter');
+  await expect(output).toContainText('fortune');
+  await expectNoA11yViolations(page, 'help');
+});
+
+test('terminal works at 320px with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await run(page, 'sudo make me a sandwich');
+  await expect(terminal(page).output).toContainText('🥪');
+  await run(page, 'fortune');
+  await expect(terminal(page).output.locator('.tok-green').last()).toHaveText(/.+/);
+  await run(page, 'cat experience.log');
+  await expectNoHorizontalOverflow(page, 'narrow terminal');
+});
+
+test('animated commands have accessible descriptions and clear together', async ({ page }) => {
+  const { output } = terminal(page);
+  await run(page, 'donut');
+  await expect(output.getByRole('img', { name: /doughnut/ })).toBeVisible();
+  await run(page, 'matrix');
+  await expect(output.getByRole('img', { name: /hexadecimal/ })).toBeVisible();
+  await run(page, 'sl');
+  await expect(output.getByRole('img', { name: /locomotive/ })).toBeVisible();
+  await expectNoHorizontalOverflow(page, 'terminal art');
+  await expectNoA11yViolations(page, 'terminal art');
+  await run(page, 'clear');
+  await expect(output).toBeEmpty();
+});
+
+test('displayed commands, shell history, themes and clearing', async ({ page }) => {
+  const { input, output } = terminal(page);
+  await page.getByRole('button', { name: 'Run whoami' }).click();
+  await expect(output).toContainText('Rob McGuinness');
+  await run(page, 'neofetch');
+  await input.fill('unfinished');
+  await input.press('ArrowUp');
+  await expect(input).toHaveValue('neofetch');
+  await input.press('ArrowDown');
+  await expect(input).toHaveValue('unfinished');
+  await input.press('Control+l');
+  await expect(output).toBeEmpty();
+  for (const theme of ['ocean', 'violet', 'amber']) {
+    await run(page, 'theme');
+    await expect(output).toContainText(`Theme: ${theme}`);
+    await expectNoA11yViolations(page, theme);
+  }
 });

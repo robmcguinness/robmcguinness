@@ -10,11 +10,9 @@ test.describe('home page', () => {
     await expect(page.getByText('An engineering leader passionate')).toBeVisible();
     await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toBeVisible();
     await expect(page.getByRole('main').getByRole('heading', { level: 3 }).first()).toBeVisible();
-    await expect(page.locator('main img')).not.toHaveCount(0);
-    for (const image of await page.locator('main img').all()) {
-      await expect(image).toHaveAttribute('alt', /logo$/);
-    }
-
+    await expect(
+      page.getByRole('region', { name: 'Experience' }).getByRole('listitem').first(),
+    ).toContainText('HEAD');
     await expectNoA11yViolations(page, 'home page');
     await expectNoHorizontalOverflow(page, 'home page');
   });
@@ -72,4 +70,58 @@ test.describe('404 page', () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Rob McGuinness' })).toBeVisible();
   });
+});
+
+test('the spark climbs the timeline and becomes a pausable flame', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const list = page.getByRole('region', { name: 'Experience' }).getByRole('list');
+  const flame = list.getByRole('listitem').first().locator('.flame');
+  await list.scrollIntoViewIfNeeded();
+  const skip = page.getByRole('button', { name: 'Skip career timeline' });
+  await skip.click();
+  await expect(flame).toBeVisible();
+  await page.getByRole('button', { name: 'Replay career timeline' }).click();
+  await expect(flame).toBeHidden();
+  const sparks = list.locator('.spark');
+  await expect(sparks.last()).toHaveCSS('opacity', '1');
+  await expect(sparks.first()).toHaveCSS('opacity', '1', { timeout: 5500 });
+  await expect(flame).toBeVisible();
+  const icon = flame.locator('svg');
+  await expect(icon).toHaveCSS('animation-play-state', 'running');
+  await page.getByRole('button', { name: 'Pause flame' }).click();
+  await expect(icon).toHaveCSS('animation-play-state', 'paused');
+  await page.getByRole('button', { name: 'Resume flame' }).click();
+  await expect(icon).toHaveCSS('animation-play-state', 'running');
+  await expectNoHorizontalOverflow(page, 'career playback');
+});
+
+test('reduced motion shows the complete history immediately', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.timeline')).toBeHidden();
+  await expect(page.locator('.flame svg')).toBeVisible();
+  await expect(page.locator('.flame svg')).toHaveCSS('animation-name', 'none');
+  await expect(page.getByRole('heading', { name: 'VP of Technology' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tibo Developer' })).toBeVisible();
+});
+
+test('the blog terminal lists, previews and navigates posts', async ({ page }) => {
+  await page.goto('/blog');
+  await page.getByRole('button', { name: 'Run ls -la' }).click();
+  const log = page.getByRole('log');
+  const file = log.getByRole('link').first();
+  const name = await file.textContent();
+  await file.click();
+  await page.getByRole('button', { name: `Run cat ${name?.trim()}` }).click();
+  const title = await page.getByRole('heading', { level: 1 }).textContent();
+  await expect(log.getByRole('link')).toHaveText(title?.trim() ?? '');
+  await expectNoA11yViolations(page, 'article preview');
+  const input = page.getByRole('textbox', { name: 'Terminal command input' });
+  await input.fill('cd ..');
+  await input.press('Enter');
+  await expect(page).toHaveURL(/\/blog$/);
+  await page.getByRole('main').locator('a.post-link').first().click();
+  await page.getByRole('link', { name: /Back to blog posts/ }).click();
+  await expect(page).toHaveURL(/\/blog$/);
 });
