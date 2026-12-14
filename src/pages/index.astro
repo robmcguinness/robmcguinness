@@ -58,7 +58,7 @@ const meta = { description: SITE_ABOUT, title: "Rob McGuinness Personal Website"
             {to === "Now" && <span class="flame"><Flame width="100%" height="100%" /></span>}
           </span>
           <span class="year" title={from + " – " + to}>
-            <span aria-hidden="true">{from.slice(-4)}</span>
+            <span aria-hidden="true">{to === "Now" ? "Now" : from.slice(-4)}</span>
             <span class="sr-only">{from} – {to}</span>
           </span>
           <span class="employer">{company}</span>

@@ -10,9 +10,11 @@ test.describe('home page', () => {
     await expect(page.getByText('An engineering leader passionate')).toBeVisible();
     await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toBeVisible();
     await expect(page.getByRole('main').getByRole('heading', { level: 3 }).first()).toBeVisible();
-    await expect(
-      page.getByRole('region', { name: 'Experience' }).getByRole('listitem').first(),
-    ).toContainText('HEAD');
+    const roles = page.getByRole('region', { name: 'Experience' }).getByRole('listitem');
+    await expect(roles.first()).toContainText('HEAD');
+    const labels = roles.locator('.year [aria-hidden="true"]');
+    await expect(labels.first()).toHaveText('Now');
+    await expect(labels.nth(1)).toHaveText(/^\d{4}$/);
     await expectNoA11yViolations(page, 'home page');
     await expectNoHorizontalOverflow(page, 'home page');
   });
