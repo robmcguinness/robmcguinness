@@ -35,5 +35,5 @@ export default defineConfig({
     reuseExistingServer: !isCI,
     url: 'http://localhost:3000',
   },
-  workers: isCI ? 1 : undefined,
+  workers: isCI ? 4 : undefined,
 });
