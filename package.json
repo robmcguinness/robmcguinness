@@ -8,7 +8,7 @@
     "clean": "rm -rf dist node_modules",
     "preview": "pnpm build && astro preview --port 3000",
     "check": "astro sync && lefthook run check --no-tty",
-    "typecheck": "astro sync && tsc --noEmit --runExternalCode",
+    "typecheck": "astro sync && tsc -p tsconfig.astro.json --noEmit --runExternalCode",
     "test": "playwright test",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
