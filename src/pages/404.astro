@@ -1,25 +1,31 @@
 ---
-import PageLayout from "../layouts/Layout.astro";
-import BlogMark from "../components/BlogMark.astro";
+import PageLayout from '../layouts/Layout.astro';
+import BlogMark from '../components/BlogMark.astro';
 
 const meta = {
   description: "The page you're looking for doesn't exist.",
   noindex: true,
-  title: "Page Not Found",
+  title: 'Page Not Found',
 };
 ---
 
 <PageLayout {meta}>
-  <section class="py-10">
-    <div class="flex items-center gap-4 mb-5">
+  <section class='py-10'>
+    <div class='flex items-center gap-4 mb-5'>
       <BlogMark />
-      <h1 class="text-4xl font-bold tok-cyan">404</h1>
+      <h1 class='text-4xl font-bold tok-cyan'>404</h1>
     </div>
-    <p class="tok-red break-all">fish: command not found: <span id="missing-path">page</span></p>
+    <p class='tok-red break-all'>
+      fish: command not found: <span id='missing-path'>page</span>
+    </p>
     <script is:inline>
-      document.querySelector("#missing-path").textContent = location.pathname;
+      document.querySelector('#missing-path').textContent = location.pathname;
     </script>
-    <p class="my-4">This page doesn’t exist. Try <code class="tok-accent">tree</code> to list the available pages.</p>
-    <a href="/" class="inline-block py-3"><span class="tok-green">$</span> cd ~ <span class="tok-muted"># Go home</span></a>
+    <p class='my-4'>
+      This page doesn’t exist. Try <code class='tok-accent'>tree</code> to list the available pages.
+    </p>
+    <a href='/' class='inline-block py-3'>
+      <span class='tok-green'>$</span> cd ~ <span class='tok-muted'># Go home</span>
+    </a>
   </section>
 </PageLayout>

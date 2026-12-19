@@ -1,9 +1,9 @@
 ---
-import Flame from "../assets/flame.svg";
+import Flame from '../assets/flame.svg';
 ---
 
-<span class="ignition" aria-hidden="true">
-  <Flame width="100%" height="100%" />
+<span class='ignition' aria-hidden='true'>
+  <Flame width='100%' height='100%' />
 </span>
 
 <style>
@@ -24,14 +24,24 @@ import Flame from "../assets/flame.svg";
     }
   }
   @keyframes ignite {
-    from { clip-path: inset(100% 0 0); }
-    to { clip-path: inset(0); }
+    from {
+      clip-path: inset(100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
   @keyframes flicker {
-    50% { transform: translateY(-6.25%); }
+    50% {
+      transform: translateY(-6.25%);
+    }
   }
   @keyframes prompt {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0); }
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
 </style>

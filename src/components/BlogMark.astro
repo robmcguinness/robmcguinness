@@ -1,8 +1,9 @@
 ---
-import Flame from "../assets/flame.svg";
+import Flame from '../assets/flame.svg';
 ---
-<span class="hearth" aria-hidden="true">
-  <Flame width="100%" height="100%" />
+
+<span class='hearth' aria-hidden='true'>
+  <Flame width='100%' height='100%' />
   {[20, 68, 45, 87, 32, 62, 12].map((x, i) => (
     <i style={`left:${x}%;--drift:${i % 2 ? 10 : -8}px;--delay:${i * 160}ms`}></i>
   ))}
@@ -25,19 +26,34 @@ import Flame from "../assets/flame.svg";
     opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
-    i {animation: rise 1.1s steps(14) var(--delay) both}
+    i {
+      animation: rise 1.1s steps(14) var(--delay) both;
+    }
     .hearth :global(svg) {
       transform-origin: bottom;
       animation: kindle 460ms steps(4) 3;
     }
   }
   @keyframes rise {
-    0% {opacity: 0}
-    20% {opacity: 1; transform: translate(0, -8px)}
-    60% {transform: translate(var(--drift), -23px); background: #ff8749}
-    100% {transform: translate(0, -41px); opacity: 0}
+    0% {
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+      transform: translate(0, -8px);
+    }
+    60% {
+      transform: translate(var(--drift), -23px);
+      background: #ff8749;
+    }
+    100% {
+      transform: translate(0, -41px);
+      opacity: 0;
+    }
   }
   @keyframes kindle {
-    50% {transform: scale(.96, 1.06)}
+    50% {
+      transform: scale(0.96, 1.06);
+    }
   }
 </style>

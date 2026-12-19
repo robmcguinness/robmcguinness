@@ -1,6 +1,6 @@
 ---
-import { SITE_TITLE } from "@/constants.mjs";
-import Layout from "./Layout.astro";
+import { SITE_TITLE } from '@/constants.mjs';
+import Layout from './Layout.astro';
 
 const { frontmatter, slug } = Astro.props;
 const filename = `${slug}.md`;
@@ -8,77 +8,139 @@ const filename = `${slug}.md`;
 const meta = {
   description: frontmatter.description,
   image: frontmatter.image,
-  ogType: "article",
+  ogType: 'article',
   title: `${frontmatter.title} | ${SITE_TITLE}`,
 };
 
-const formattedDate = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-  year: "numeric",
+const formattedDate = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+  year: 'numeric',
 }).format(new Date(frontmatter.publishDate));
 ---
 
 <Layout {meta}>
-  <article class="pt-7">
+  <article class='pt-7'>
     <header>
-      <button class="shell-command" data-command={`cat ${filename}`} aria-label={`Run cat ${filename}`}>
-        <span class="tok-green">$</span> <span class="tok-accent">cat</span> {filename}
+      <button
+        class='shell-command'
+        data-command={`cat ${filename}`}
+        aria-label={`Run cat ${filename}`}
+      >
+        <span class='tok-green'>$</span> <span class='tok-accent'>cat</span> {filename}
       </button>
-      <div class="spark" aria-hidden="true"></div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight tok-cyan mb-2">{frontmatter.title}</h1>
-      <p class="mb-4">{frontmatter.description}</p>
-      <div class="metadata">
-        <p><span class="tok-green">date</span> = <time datetime={frontmatter.publishDate.toISOString()}>{formattedDate}</time></p>
-        {frontmatter.tags?.length > 0 && <p><span class="tok-green">tags</span> = [{frontmatter.tags.join(", ")}]</p>}
+      <div class='spark' aria-hidden='true'></div>
+      <h1 class='text-2xl sm:text-3xl font-bold tracking-tight tok-cyan mb-2'>
+        {frontmatter.title}
+      </h1>
+      <p class='mb-4'>{frontmatter.description}</p>
+      <div class='metadata'>
+        <p>
+          <span class='tok-green'>date</span> ={' '}
+          <time datetime={frontmatter.publishDate.toISOString()}>{formattedDate}</time>
+        </p>
+        {frontmatter.tags?.length > 0 && (
+          <p>
+            <span class='tok-green'>tags</span> = [{frontmatter.tags.join(', ')}]
+          </p>
+        )}
       </div>
     </header>
 
-    {
-      frontmatter.image && (
-        <div class="mb-8 overflow-hidden">
-          <img
-            src={frontmatter.image}
-            alt={`Cover image for ${frontmatter.title}`}
-            class="w-full h-auto"
-            width={1200}
-            height={630}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </div>
-      )
-    }
+    {frontmatter.image && (
+      <div class='mb-8 overflow-hidden'>
+        <img
+          src={frontmatter.image}
+          alt={`Cover image for ${frontmatter.title}`}
+          class='w-full h-auto'
+          width={1200}
+          height={630}
+          loading='eager'
+          fetchpriority='high'
+          decoding='async'
+        />
+      </div>
+    )}
 
-    <div class="prose prose-neutral dark:prose-invert max-w-none">
+    <div class='prose prose-neutral dark:prose-invert max-w-none'>
       <slot />
     </div>
-    <a class="back" href="/blog" aria-label="cd .. — Back to blog posts">
-      <span class="tok-green">$</span> <span class="tok-accent">cd</span> .. <span class="tok-muted"># back to blog</span>
+    <a class='back' href='/blog' aria-label='cd .. — Back to blog posts'>
+      <span class='tok-green'>$</span> <span class='tok-accent'>cd</span> ..{' '}
+      <span class='tok-muted'># back to blog</span>
     </a>
   </article>
 </Layout>
 
 <style>
-  article {overflow-wrap:anywhere}
-  .spark {container-type:inline-size;margin:.3rem 0 1.5rem;background:var(--term-dot);height:1px;position:relative}
-  .spark::before {
-    content:"";position:absolute;left:0;top:-2px;width:5px;height:5px;background:#ffb556;
+  article {
+    overflow-wrap: anywhere;
   }
-  @media(prefers-reduced-motion:no-preference) {
-    .spark::before {animation:trace 1.15s var(--ease-out) backwards}
+  .spark {
+    container-type: inline-size;
+    margin: 0.3rem 0 1.5rem;
+    background: var(--term-dot);
+    height: 1px;
+    position: relative;
+  }
+  .spark::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    background: #ffb556;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .spark::before {
+      animation: trace 1.15s var(--ease-out) backwards;
+    }
   }
   @keyframes trace {
-    from {transform:translateX(calc(100cqw - 5px));box-shadow:5px 0 #ff6941,10px 0 #ff694155}
-    to {transform:translateX(0);box-shadow:0 0 transparent}
+    from {
+      transform: translateX(calc(100cqw - 5px));
+      box-shadow:
+        5px 0 #ff6941,
+        10px 0 #ff694155;
+    }
+    to {
+      transform: translateX(0);
+      box-shadow: 0 0 transparent;
+    }
   }
-  .metadata {font-size:.875rem;color:var(--term-muted);line-height:1.8;margin-bottom:2rem}
-  .prose {line-height:1.8;max-width:74ch;--tw-prose-invert-body:var(--term-fg)}
-  .prose :global(h2) {font-size:1.2rem;margin:1.75em 0 .8em}
-  .prose :global(h2)::before {content:"## " / "";color:var(--term-accent)}
-  .prose :global(li)::marker {color:var(--term-green);content:"- "}
-  a.back {display:inline-block;font-size:.875rem;margin-top:1.75rem;padding:.55rem 0;text-decoration:none}
-  a.back:hover {text-decoration:underline}
+  .metadata {
+    font-size: 0.875rem;
+    color: var(--term-muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+  .prose {
+    line-height: 1.8;
+    max-width: 74ch;
+    --tw-prose-invert-body: var(--term-fg);
+  }
+  .prose :global(h2) {
+    font-size: 1.2rem;
+    margin: 1.75em 0 0.8em;
+  }
+  .prose :global(h2)::before {
+    content: '## ' / '';
+    color: var(--term-accent);
+  }
+  .prose :global(li)::marker {
+    color: var(--term-green);
+    content: '- ';
+  }
+  a.back {
+    display: inline-block;
+    font-size: 0.875rem;
+    margin-top: 1.75rem;
+    padding: 0.55rem 0;
+    text-decoration: none;
+  }
+  a.back:hover {
+    text-decoration: underline;
+  }
 </style>
