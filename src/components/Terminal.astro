@@ -1,20 +1,18 @@
 ---
-import { CornerDownLeft } from "@lucide/astro";
-import { getCollection } from "astro:content";
-import { SITE_ABOUT, SITE_AUTHOR } from "@/constants.mjs";
+import { CornerDownLeft } from '@lucide/astro';
+import { getCollection } from 'astro:content';
+import { SITE_ABOUT, SITE_AUTHOR } from '@/constants.mjs';
 
-const blogs = await getCollection("blogs");
+const blogs = await getCollection('blogs');
 const posts = blogs.toSorted(
-  (a, b) =>
-    new Date(b.data.publishDate).getTime() -
-    new Date(a.data.publishDate).getTime(),
+  (a, b) => new Date(b.data.publishDate).getTime() - new Date(a.data.publishDate).getTime(),
 );
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "2-digit",
-  month: "short",
-  timeZone: "UTC",
-  year: "numeric",
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  day: '2-digit',
+  month: 'short',
+  timeZone: 'UTC',
+  year: 'numeric',
 });
 
 const fmtDate = (date: Date) => dateFormatter.format(date);
@@ -29,7 +27,7 @@ const files = posts.map((post) => ({
   title: post.data.title,
 }));
 
-const jobs = await getCollection("jobs");
+const jobs = await getCollection('jobs');
 const experience = jobs
   .toSorted((a, b) => a.data.id - b.data.id)
   .map((job) => ({
@@ -49,64 +47,71 @@ const termData = {
 };
 ---
 
-<section
-  id="term-shell"
-  class="term-shell pt-6"
-  aria-label="Interactive terminal"
->
+<section id='term-shell' class='term-shell pt-6' aria-label='Interactive terminal'>
   <div>
-    <div id="term-output" class="space-y-2 text-sm" role="log" aria-live="polite"></div>
+    <div id='term-output' class='space-y-2 text-sm' role='log' aria-live='polite'></div>
 
-    <form id="term-form" class="text-sm" autocomplete="off" novalidate>
-      <p id="term-help" class="sr-only">Type help to list commands. Escape returns to browsing. Press Enter to run. Right arrow accepts suggestions. Tab completes a command. Down arrow browses matches. Tab again moves on.</p>
-      <div class="term-line flex items-baseline gap-2">
-        <span class="shrink-0 term-prefix" aria-hidden="true">
-          <span class="tok-muted">rob@mcguinness</span><span class="tok-muted"
-            >:</span
-          ><span class="tok-cyan">~</span><span class="tok-green"> $</span>
+    <form id='term-form' class='text-sm' autocomplete='off' novalidate>
+      <p id='term-help' class='sr-only'>
+        Type help to list commands. Escape returns to browsing. Press Enter to run. Right arrow
+        accepts suggestions. Tab completes a command. Down arrow browses matches. Tab again moves
+        on.
+      </p>
+      <div class='term-line flex items-baseline gap-2'>
+        <span class='shrink-0 term-prefix' aria-hidden='true'>
+          <span class='tok-muted'>rob@mcguinness</span>
+          <span class='tok-muted'>:</span>
+          <span class='tok-cyan'>~</span>
+          <span class='tok-green'> $</span>
         </span>
-        <span class="terminal-caret idle-caret" aria-hidden="true"></span>
-        <span class="term-typed flex flex-1 items-baseline min-w-0">
+        <span class='terminal-caret idle-caret' aria-hidden='true'></span>
+        <span class='term-typed flex flex-1 items-baseline min-w-0'>
           <input
-            id="term-input"
-            class="term-input"
-            type="text"
-            placeholder="type help"
-            aria-describedby="term-help"
-            spellcheck="false"
-            autocapitalize="off"
-            autocorrect="off"
-            enterkeyhint="go"
-            aria-label="Terminal command input"
+            id='term-input'
+            class='term-input'
+            type='text'
+            placeholder='type help'
+            aria-describedby='term-help'
+            spellcheck='false'
+            autocapitalize='off'
+            autocorrect='off'
+            enterkeyhint='go'
+            aria-label='Terminal command input'
           />
-          <span id="term-ghost" class="term-ghost" aria-hidden="true"></span>
+          <span id='term-ghost' class='term-ghost' aria-hidden='true'></span>
         </span>
-        <button type="submit" aria-label="Run command"><CornerDownLeft size={17} aria-hidden="true"/></button>
+        <button type='submit' aria-label='Run command'>
+          <CornerDownLeft size={17} aria-hidden='true' />
+        </button>
       </div>
       <div
-        id="term-complete"
-        class="term-complete text-sm"
-        role="group" aria-label="Available commands"
+        id='term-complete'
+        class='term-complete text-sm'
+        role='group'
+        aria-label='Available commands'
         hidden
       ></div>
     </form>
   </div>
 
-  <span id="theme-status" class="sr-only" role="status"></span>
-  <script type="application/json" id="term-data" set:html={JSON.stringify(termData).replaceAll("<", "\\u003c")}
+  <span id='theme-status' class='sr-only' role='status'></span>
+  <script
+    type="application/json"
+    id="term-data"
+    set:html={JSON.stringify(termData).replaceAll('<', '\\u003c')}
   ></script>
 </section>
 
 <script>
-  import { terminalArt } from "./terminalArt.ts";
-  import type { TermData } from "./shellTools.ts";
-  import { runShellTool } from "./shellTools.ts";
-  import { cycleTheme, setupKeyboard } from "./terminalSession.ts";
+  import { terminalArt } from './terminalArt.ts';
+  import type { TermData } from './shellTools.ts';
+  import { runShellTool } from './shellTools.ts';
+  import { cycleTheme, setupKeyboard } from './terminalSession.ts';
 
   type Command = {
     cmd: string;
     desc: string;
-  }
+  };
   type TerminalElements = {
     complete: HTMLElement;
     dataElement: HTMLScriptElement;
@@ -115,25 +120,25 @@ const termData = {
     input: HTMLInputElement;
     output: HTMLElement;
     shell: HTMLElement;
-  }
+  };
 
   const COMMANDS: Command[] = [
-    { cmd: "help", desc: "show commands" },
-    { cmd: "history", desc: "show commands from this page" },
-    { cmd: "grep", desc: "search posts, e.g. grep astro" },
-    { cmd: "man rob", desc: "read the manual" },
-    { cmd: "tree", desc: "browse site files" },
-    { cmd: "uptime", desc: "estimate career duration" },
-    { cmd: "theme", desc: "cycle amber, ocean and violet" },
-    { cmd: "neofetch", desc: "show profile and system info" },
-    { cmd: "matrix", desc: "watch digital rain" },
-    { cmd: "git log", desc: "trace my career" },
-    { cmd: "fortune", desc: "get a developer fortune" },
-    { cmd: "whoami", desc: "print user identity" },
-    { cmd: "ls -la", desc: "list blog posts" },
-    { cmd: "cat about.txt", desc: "read the about file" },
-    { cmd: "cat experience.log", desc: "read the work history" },
-    { cmd: "clear", desc: "clear the terminal" },
+    { cmd: 'help', desc: 'show commands' },
+    { cmd: 'history', desc: 'show commands from this page' },
+    { cmd: 'grep', desc: 'search posts, e.g. grep astro' },
+    { cmd: 'man rob', desc: 'read the manual' },
+    { cmd: 'tree', desc: 'browse site files' },
+    { cmd: 'uptime', desc: 'estimate career duration' },
+    { cmd: 'theme', desc: 'cycle amber, ocean and violet' },
+    { cmd: 'neofetch', desc: 'show profile and system info' },
+    { cmd: 'matrix', desc: 'watch digital rain' },
+    { cmd: 'git log', desc: 'trace my career' },
+    { cmd: 'fortune', desc: 'get a developer fortune' },
+    { cmd: 'whoami', desc: 'print user identity' },
+    { cmd: 'ls -la', desc: 'list blog posts' },
+    { cmd: 'cat about.txt', desc: 'read the about file' },
+    { cmd: 'cat experience.log', desc: 'read the work history' },
+    { cmd: 'clear', desc: 'clear the terminal' },
   ];
 
   function createElement(tag: string, className?: string, text?: string): HTMLElement {
@@ -149,7 +154,7 @@ const termData = {
 
   function commonPrefix(items: string[]): string {
     if (items.length === 0) {
-      return "";
+      return '';
     }
 
     let [prefix] = items;
@@ -162,18 +167,18 @@ const termData = {
   }
 
   function suggestionFor(value: string): string {
-    if (value === "" || value !== value.replace(/^\s+/, "")) {
-      return "";
+    if (value === '' || value !== value.replace(/^\s+/, '')) {
+      return '';
     }
     const match = COMMANDS.find(
       (candidate) => candidate.cmd.startsWith(value) && candidate.cmd.length > value.length,
     );
-    return match ? match.cmd.slice(value.length) : "";
+    return match ? match.cmd.slice(value.length) : '';
   }
 
   function matchesFor(value: string): Command[] {
-    const normalizedValue = value.replace(/^\s+/, "");
-    if (normalizedValue === "") {
+    const normalizedValue = value.replace(/^\s+/, '');
+    if (normalizedValue === '') {
       return [...COMMANDS];
     }
     return COMMANDS.filter((candidate) => candidate.cmd.startsWith(normalizedValue));
@@ -188,68 +193,67 @@ const termData = {
     output,
     shell,
   }: TerminalElements) {
-
     let data: TermData;
     try {
-      data = JSON.parse(dataElement.textContent || "{}");
+      data = JSON.parse(dataElement.textContent || '{}');
     } catch {
       return;
     }
 
-    if (location.pathname.startsWith("/blog")) {
+    if (location.pathname.startsWith('/blog')) {
       for (const file of data.files) {
-        COMMANDS.push({cmd: `cat ${file.name}`, desc: file.title});
+        COMMANDS.push({ cmd: `cat ${file.name}`, desc: file.title });
       }
-      COMMANDS.push({cmd:"cd ..", desc:"go up one directory"});
+      COMMANDS.push({ cmd: 'cd ..', desc: 'go up one directory' });
     }
 
     function runWhoami(): HTMLElement[] {
-      return [createElement("div", undefined, data.whoami)];
+      return [createElement('div', undefined, data.whoami)];
     }
 
     function runCat(argument: string): HTMLElement[] {
       if (!argument) {
-        return [createElement("div", "tok-red", "cat: missing file operand")];
+        return [createElement('div', 'tok-red', 'cat: missing file operand')];
       }
-      if (argument === "about.txt") {
-        return [createElement("div", "max-w-2xl leading-relaxed", data.about)];
+      if (argument === 'about.txt') {
+        return [createElement('div', 'max-w-2xl leading-relaxed', data.about)];
       }
-      if (argument === "experience.log") {
+      if (argument === 'experience.log') {
         return runExperience();
       }
-      const file = data.files.find(item => item.name === argument);
+      const file = data.files.find((item) => item.name === argument);
       if (file) {
-        const link = document.createElement("a");
+        const link = document.createElement('a');
         link.href = file.href;
         link.textContent = file.title;
-        return [link, createElement("div", "tok-muted", file.description)];
+        return [link, createElement('div', 'tok-muted', file.description)];
       }
-      return [createElement("div", "tok-red", `cat: ${argument}: No such file or directory`)];
+      return [createElement('div', 'tok-red', `cat: ${argument}: No such file or directory`)];
     }
 
     function runExperience(): HTMLElement[] {
       const rows = data.experience.flatMap((job) =>
         job.positions.map((position) => ({ company: job.company, position })),
       );
-      const lines = [createElement("div", "tok-muted", `total ${rows.length}`)];
+      const lines = [createElement('div', 'tok-muted', `total ${rows.length}`)];
 
       for (const { company, position } of rows) {
-        const row = createElement("div", "flex flex-wrap items-baseline gap-x-3 gap-y-0.5");
+        const row = createElement('div', 'flex flex-wrap items-baseline gap-x-3 gap-y-0.5');
         row.append(
-          createElement("span", "tok-muted", "-rw-r--r--"),
-          createElement("span", "tok-muted", "rob  staff"),
+          createElement('span', 'tok-muted', '-rw-r--r--'),
+          createElement('span', 'tok-muted', 'rob  staff'),
         );
         const range = createElement(
-          "span",
-          "tok-muted whitespace-nowrap",
+          'span',
+          'tok-muted whitespace-nowrap',
           `${position.from} – ${position.to}`,
         );
-        range.style.display = "inline-block";
-        range.style.minWidth = "10.5rem";
+        range.style.display = 'inline-block';
+        range.style.minWidth = '10.5rem';
         row.append(
           range,
-          createElement("span", "tok-cyan", company),
-          createElement("span", "tok-muted", `# ${position.title}`),
+          createElement('span', 'tok-cyan', company),
+          createElement('span', 'tok-muted', `# ${position.title}`),
         );
         lines.push(row);
       }
@@ -257,21 +261,21 @@ const termData = {
     }
 
     function runLs(): HTMLElement[] {
-      const lines = [createElement("div", "tok-muted", `total ${data.files.length}`)];
+      const lines = [createElement('div', 'tok-muted', `total ${data.files.length}`)];
 
       for (const file of data.files) {
-        const row = createElement("div", "flex flex-wrap items-baseline gap-x-3 gap-y-0.5");
-        const link = document.createElement("a");
-        link.className = "tok-cyan";
+        const row = createElement('div', 'flex flex-wrap items-baseline gap-x-3 gap-y-0.5');
+        const link = document.createElement('a');
+        link.className = 'tok-cyan';
         link.href = file.href;
         link.textContent = file.name;
         row.append(
-          createElement("span", "tok-muted", "-rw-r--r--"),
-          createElement("span", "tok-muted", "rob  staff"),
-          createElement("span", "tok-muted", file.size.padStart(5)),
-          createElement("span", "tok-muted", file.date),
+          createElement('span', 'tok-muted', '-rw-r--r--'),
+          createElement('span', 'tok-muted', 'rob  staff'),
+          createElement('span', 'tok-muted', file.size.padStart(5)),
+          createElement('span', 'tok-muted', file.date),
           link,
-          createElement("span", "tok-muted", `# ${file.title}`),
+          createElement('span', 'tok-muted', `# ${file.title}`),
         );
         lines.push(row);
       }
@@ -279,28 +283,32 @@ const termData = {
     }
 
     function runDisplayCommand(command: string): HTMLElement[] | undefined {
-      if (command === "matrix" || command === "sl") {
+      if (command === 'matrix' || command === 'sl') {
         return [terminalArt(command)];
       }
-      if (command === "theme") {
+      if (command === 'theme') {
         const theme = cycleTheme();
-        return [createElement("div", "tok-green", `Theme: ${theme}`)];
+        return [createElement('div', 'tok-green', `Theme: ${theme}`)];
       }
-      if (command === "neofetch") {
+      if (command === 'neofetch') {
         const [current] = data.experience;
         return [
-          createElement("div", "tok-green", data.whoami),
-          createElement("div", undefined, `${current.positions[0].title} @ ${current.company}`),
-          createElement("div", undefined, "Stack: Astro / TypeScript / Tailwind"),
-          createElement("div", undefined, `Theme: ${document.documentElement.dataset.theme ?? "amber"}`),
+          createElement('div', 'tok-green', data.whoami),
+          createElement('div', undefined, `${current.positions[0].title} @ ${current.company}`),
+          createElement('div', undefined, 'Stack: Astro / TypeScript / Tailwind'),
+          createElement(
+            'div',
+            undefined,
+            `Theme: ${document.documentElement.dataset.theme ?? 'amber'}`,
+          ),
         ];
       }
       return undefined;
     }
 
     function execute(raw: string): HTMLElement[] {
-      const command = raw.trim().replaceAll(/\s+/g, " ");
-      if (command === "") {
+      const command = raw.trim().replaceAll(/\s+/g, ' ');
+      if (command === '') {
         return [];
       }
 
@@ -308,77 +316,86 @@ const termData = {
       if (display) {
         return display;
       }
-      if (command === "git log" || command === "git log --oneline --career") {
-        return data.experience.flatMap(({company, positions}) =>
-          positions.map(({from, title}) => {
-            const row = createElement("div");
-            row.append(createElement("span", "tok-accent", `* ${from}`), `  ${company} / ${title}`);
+      if (command === 'git log' || command === 'git log --oneline --career') {
+        return data.experience.flatMap(({ company, positions }) =>
+          positions.map(({ from, title }) => {
+            const row = createElement('div');
+            row.append(createElement('span', 'tok-accent', `* ${from}`), `  ${company} / ${title}`);
             return row;
           }),
         );
       }
-      if (command === "vim" || command === "vi") {
-        return [createElement("div", "tok-green", "Relax. I already typed :q! for you.")];
+      if (command === 'vim' || command === 'vi') {
+        return [createElement('div', 'tok-green', 'Relax. I already typed :q! for you.')];
       }
-      if (command === "make me a sandwich") {
-        return [createElement("div", "tok-red", "Permission denied. Try sudo.")];
+      if (command === 'make me a sandwich') {
+        return [createElement('div', 'tok-red', 'Permission denied. Try sudo.')];
       }
-      if (command === "help") {
-        const hints = createElement("div", "tok-muted", "NORMAL — / opens the prompt, j/k move through the page. INSERT — ↑/↓ recall commands, Esc returns. Toggle shortcuts in the status bar.");
-        return [hints, ...COMMANDS.map(({cmd,desc}) => {
-          const row = createElement("div");
-          row.append(createElement("span", "tok-green", cmd), ` — ${desc}`);
-          return row;
-        })];
-      }
-      if (command === "fortune") {
-        const fortunes = [
-          "Your next bug will disappear when you explain it to a duck.",
-          "A flaky test will reveal a very punctual race condition.",
-          "You will find the missing semicolon in another language.",
-          "A small refactor will save future you a long afternoon.",
+      if (command === 'help') {
+        const hints = createElement(
+          'div',
+          'tok-muted',
+          'NORMAL — / opens the prompt, j/k move through the page. INSERT — ↑/↓ recall commands, Esc returns. Toggle shortcuts in the status bar.',
+        );
+        return [
+          hints,
+          ...COMMANDS.map(({ cmd, desc }) => {
+            const row = createElement('div');
+            row.append(createElement('span', 'tok-green', cmd), ` — ${desc}`);
+            return row;
+          }),
         ];
-        return [createElement("div", "tok-green", fortunes[Math.floor(Math.random()*fortunes.length)])];
       }
-      if (command === "sudo make me a sandwich") {
-        return [createElement("div", "tok-green", "Okay. 🥪")];
+      if (command === 'fortune') {
+        const fortunes = [
+          'Your next bug will disappear when you explain it to a duck.',
+          'A flaky test will reveal a very punctual race condition.',
+          'You will find the missing semicolon in another language.',
+          'A small refactor will save future you a long afternoon.',
+        ];
+        return [
+          createElement('div', 'tok-green', fortunes[Math.floor(Math.random() * fortunes.length)]),
+        ];
+      }
+      if (command === 'sudo make me a sandwich') {
+        return [createElement('div', 'tok-green', 'Okay. 🥪')];
       }
 
-      const [name, ...rest] = command.split(" ");
-      if (name === "whoami") {
+      const [name, ...rest] = command.split(' ');
+      if (name === 'whoami') {
         if (rest.length > 0) {
-          return [createElement("div", "tok-red", "usage: whoami")];
+          return [createElement('div', 'tok-red', 'usage: whoami')];
         }
         return runWhoami();
       }
-      if (name === "cat") {
-        return runCat(rest.join(" "));
+      if (name === 'cat') {
+        return runCat(rest.join(' '));
       }
-      if (name === "ls") {
-        const flags = rest.join(" ");
-        if (flags === "" || flags === "-la" || flags === "-al") {
+      if (name === 'ls') {
+        const flags = rest.join(' ');
+        if (flags === '' || flags === '-la' || flags === '-al') {
           return runLs();
         }
-        return [createElement("div", "tok-red", `ls: unsupported option '${flags}'`)];
+        return [createElement('div', 'tok-red', `ls: unsupported option '${flags}'`)];
       }
-      return [createElement("div", "tok-red", `zsh: command not found: ${name}`)];
+      return [createElement('div', 'tok-red', `zsh: command not found: ${name}`)];
     }
 
     function appendEntry(raw: string) {
-      const entry = createElement("div", "space-y-1");
-      const line = createElement("div", "flex items-baseline gap-2");
-      const prefix = shell.querySelector(".term-prefix");
+      const entry = createElement('div', 'space-y-1');
+      const line = createElement('div', 'flex items-baseline gap-2');
+      const prefix = shell.querySelector('.term-prefix');
       if (prefix) {
         line.append(prefix.cloneNode(true));
       }
-      line.append(createElement("span", "min-w-0 break-all", raw));
+      line.append(createElement('span', 'min-w-0 break-all', raw));
       entry.append(line, ...execute(raw));
       output.append(entry);
     }
 
     function refresh() {
       ghost.textContent = suggestionFor(input.value);
-      input.style.width = ghost.textContent ? `${input.value.length}ch` : "100%";
+      input.style.width = ghost.textContent ? `${input.value.length}ch` : '100%';
     }
 
     function acceptSuggestion(): boolean {
@@ -399,13 +416,13 @@ const termData = {
     function showComplete(items: Command[]) {
       complete.replaceChildren();
       for (const item of items) {
-        const button = document.createElement("button");
-        button.type = "button";
+        const button = document.createElement('button');
+        button.type = 'button';
         button.append(
-          createElement("span", "c-cmd", item.cmd),
-          createElement("span", "c-desc", item.desc),
+          createElement('span', 'c-cmd', item.cmd),
+          createElement('span', 'c-desc', item.desc),
         );
-        button.addEventListener("click", () => {
+        button.addEventListener('click', () => {
           input.value = item.cmd;
           hideComplete();
           refresh();
@@ -417,9 +434,13 @@ const termData = {
     }
 
     function handleTab(): boolean {
-      const typed = input.value.replace(/^\s+/, "");
+      const typed = input.value.replace(/^\s+/, '');
       const matches = matchesFor(input.value);
-      if (!complete.hidden || matches.length === 0 || matches.some(item => item.cmd === input.value)) {
+      if (
+        !complete.hidden ||
+        matches.length === 0 ||
+        matches.some((item) => item.cmd === input.value)
+      ) {
         return false;
       }
 
@@ -442,15 +463,15 @@ const termData = {
       return true;
     }
 
-    complete.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") {
+    complete.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') {
         return;
       }
       hideComplete();
       input.focus();
     });
 
-    input.addEventListener("blur", (event) => {
+    input.addEventListener('blur', (event) => {
       if (event.relatedTarget instanceof Node && complete.contains(event.relatedTarget)) {
         return;
       }
@@ -460,16 +481,16 @@ const termData = {
     setupKeyboard(input);
     const commands: string[] = [];
     let cursor = 0;
-    let draft = "";
+    let draft = '';
 
-    for (const shortcut of document.querySelectorAll<HTMLButtonElement>("[data-command]")) {
-      shortcut.addEventListener("click", () => {
-        input.value = shortcut.dataset.command ?? "";
+    for (const shortcut of document.querySelectorAll<HTMLButtonElement>('[data-command]')) {
+      shortcut.addEventListener('click', () => {
+        input.value = shortcut.dataset.command ?? '';
         form.requestSubmit();
       });
     }
 
-    input.addEventListener("input", () => {
+    input.addEventListener('input', () => {
       cursor = commands.length;
       hideComplete();
       refresh();
@@ -484,21 +505,21 @@ const termData = {
       refresh();
     }
 
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !complete.hidden) {
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !complete.hidden) {
         event.preventDefault();
         hideComplete();
         return;
       }
-      if (event.ctrlKey && event.key.toLowerCase() === "l") {
+      if (event.ctrlKey && event.key.toLowerCase() === 'l') {
         event.preventDefault();
         output.replaceChildren();
         hideComplete();
         return;
       }
-      if (complete.hidden && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      if (complete.hidden && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
         event.preventDefault();
-        recallCommand(event.key === "ArrowUp" ? -1 : 1);
+        recallCommand(event.key === 'ArrowUp' ? -1 : 1);
         return;
       }
       handleCompletionKey(event);
@@ -506,56 +527,55 @@ const termData = {
 
     function handleCompletionKey(event: KeyboardEvent) {
       const atEnd =
-        input.selectionStart === input.value.length &&
-        input.selectionEnd === input.value.length;
-      if (event.key === "ArrowDown" && !complete.hidden) {
+        input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+      if (event.key === 'ArrowDown' && !complete.hidden) {
         event.preventDefault();
-        complete.querySelector("button")?.focus();
-      } else if (event.key === "Tab" && !event.shiftKey && handleTab()) {
+        complete.querySelector('button')?.focus();
+      } else if (event.key === 'Tab' && !event.shiftKey && handleTab()) {
         event.preventDefault();
-      } else if (event.key === "Tab" || event.key === "Escape") {
+      } else if (event.key === 'Tab' || event.key === 'Escape') {
         hideComplete();
       } else if (
-        ((event.key === "ArrowRight" && atEnd) || event.key === "End") &&
+        ((event.key === 'ArrowRight' && atEnd) || event.key === 'End') &&
         acceptSuggestion()
       ) {
         event.preventDefault();
       }
     }
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener('submit', (event) => {
       event.preventDefault();
       const raw = input.value;
-      const command = raw.trim().replaceAll(/\s+/g, " ");
+      const command = raw.trim().replaceAll(/\s+/g, ' ');
       hideComplete();
-      for (const art of output.querySelectorAll(".term-art")) {
-        art.classList.add("finished");
+      for (const art of output.querySelectorAll('.term-art')) {
+        art.classList.add('finished');
       }
       if (command && commands.at(-1) !== command) {
         commands.push(command);
       }
       cursor = commands.length;
-      if (command === "cd .." && location.pathname.startsWith("/blog")) {
-        location.assign(location.pathname === "/blog" ? "/" : "/blog");
+      if (command === 'cd ..' && location.pathname.startsWith('/blog')) {
+        location.assign(location.pathname === '/blog' ? '/' : '/blog');
         return;
       }
-      input.value = "";
+      input.value = '';
       refresh();
-      input.focus({preventScroll:true});
-      if (command === "clear") {
+      input.focus({ preventScroll: true });
+      if (command === 'clear') {
         output.replaceChildren();
-      } else if (command !== "") {
+      } else if (command !== '') {
         appendEntry(raw);
       }
-      input.scrollIntoView({ block: "nearest" });
+      input.scrollIntoView({ block: 'nearest' });
     });
 
-    shell.addEventListener("click", (event) => {
+    shell.addEventListener('click', (event) => {
       const { target } = event;
-      if (target instanceof Element && target.closest("a, button")) {
+      if (target instanceof Element && target.closest('a, button')) {
         return;
       }
-      if ((globalThis.getSelection()?.toString() || "").length > 0) {
+      if ((globalThis.getSelection()?.toString() || '').length > 0) {
         return;
       }
       input.focus();
@@ -565,13 +585,13 @@ const termData = {
   }
 
   function initTerminal() {
-    const shell = document.querySelector<HTMLElement>("#term-shell");
-    const form = document.querySelector<HTMLFormElement>("#term-form");
-    const input = document.querySelector<HTMLInputElement>("#term-input");
-    const ghost = document.querySelector<HTMLElement>("#term-ghost");
-    const output = document.querySelector<HTMLElement>("#term-output");
-    const complete = document.querySelector<HTMLElement>("#term-complete");
-    const dataElement = document.querySelector<HTMLScriptElement>("#term-data");
+    const shell = document.querySelector<HTMLElement>('#term-shell');
+    const form = document.querySelector<HTMLFormElement>('#term-form');
+    const input = document.querySelector<HTMLInputElement>('#term-input');
+    const ghost = document.querySelector<HTMLElement>('#term-ghost');
+    const output = document.querySelector<HTMLElement>('#term-output');
+    const complete = document.querySelector<HTMLElement>('#term-complete');
+    const dataElement = document.querySelector<HTMLScriptElement>('#term-data');
 
     if (!shell || !form || !input || !ghost || !output || !complete || !dataElement) {
       return;

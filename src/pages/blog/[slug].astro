@@ -1,9 +1,9 @@
 ---
-import { getCollection, render } from "astro:content";
-import BlogPostLayout from "../../layouts/BlogLayout.astro";
+import { getCollection, render } from 'astro:content';
+import BlogPostLayout from '../../layouts/BlogLayout.astro';
 
 export async function getStaticPaths() {
-  const blogPosts = await getCollection("blogs");
+  const blogPosts = await getCollection('blogs');
 
   return blogPosts.map((post) => ({
     params: { slug: post.id },

@@ -1,85 +1,84 @@
 ---
-import { NAVIGATION_LINKS } from "@/constants.mjs";
-import { ArrowUpRight, Menu, X } from "@lucide/astro";
+import { NAVIGATION_LINKS } from '@/constants.mjs';
+import { ArrowUpRight, Menu, X } from '@lucide/astro';
 
-const currentPath = Astro.url.pathname.replace(/\/$/, "");
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
 
 function isActiveLink(href: string) {
-  const normalizedHref = href.replace(/\/$/, "");
-  if (normalizedHref === "") {
-    return currentPath === "" || currentPath === "/";
+  const normalizedHref = href.replace(/\/$/, '');
+  if (normalizedHref === '') {
+    return currentPath === '' || currentPath === '/';
   }
-  return (
-    currentPath === normalizedHref ||
-    currentPath.startsWith(`${normalizedHref}/`)
-  );
+  return currentPath === normalizedHref || currentPath.startsWith(`${normalizedHref}/`);
 }
 
 const isExternal = (href: string) => href.startsWith('http');
 ---
-<nav class="font-mono" aria-label="Main navigation">
-  <div class="directory px-4 md:px-8 py-2 flex items-center">
-    <a href="/" class="text-sm font-bold no-underline hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500" aria-label="~/rm3 home">
-      <span class="tok-green">~/</span><span class="tok-accent">rm3</span>
+
+<nav class='font-mono' aria-label='Main navigation'>
+  <div class='directory px-4 md:px-8 py-2 flex items-center'>
+    <a
+      href='/'
+      class='text-sm font-bold no-underline hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
+      aria-label='~/rm3 home'
+    >
+      <span class='tok-green'>~/</span>
+      <span class='tok-accent'>rm3</span>
     </a>
 
-    <div class="hidden sm:flex items-center space-x-1">
-      {
-        NAVIGATION_LINKS.map((item) => (
-          <a
-            href={item.href}
-            class={`inline-flex items-center rounded-md text-sm font-medium transition-colors no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 px-2 py-1.5 ${
-              isActiveLink(item.href) ? "text-orange-500" : "hover:text-orange-500"
-            }`}
-            aria-current={!isExternal(item.href) && isActiveLink(item.href) ? "page" : undefined}
-            {...(isExternal(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          >
-            {item.name}
-            {isExternal(item.href) && <ArrowUpRight class="ml-1 w-3.5 h-3.5" aria-hidden="true" />}
-          </a>
-        ))
-      }
+    <div class='hidden sm:flex items-center space-x-1'>
+      {NAVIGATION_LINKS.map((item) => (
+        <a
+          href={item.href}
+          class={`inline-flex items-center rounded-md text-sm font-medium transition-colors no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 px-2 py-1.5 ${
+            isActiveLink(item.href) ? 'text-orange-500' : 'hover:text-orange-500'
+          }`}
+          aria-current={!isExternal(item.href) && isActiveLink(item.href) ? 'page' : undefined}
+          {...(isExternal(item.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {item.name}
+          {isExternal(item.href) && <ArrowUpRight class='ml-1 w-3.5 h-3.5' aria-hidden='true' />}
+        </a>
+      ))}
     </div>
 
-    <div class="flex items-center ml-auto sm:hidden">
+    <div class='flex items-center ml-auto sm:hidden'>
       <button
-        id="mobile-menu-toggle"
-        class="inline-grid place-items-center rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500 sm:hidden"
-        aria-label="Toggle mobile menu"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        type="button"
+        id='mobile-menu-toggle'
+        class='inline-grid place-items-center rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500 sm:hidden'
+        aria-label='Toggle mobile menu'
+        aria-expanded='false'
+        aria-controls='mobile-menu'
+        type='button'
       >
-        <Menu class="w-5 h-5" id="menu-icon" aria-hidden="true" />
-        <X class="w-5 h-5" id="close-icon" aria-hidden="true" />
+        <Menu class='w-5 h-5' id='menu-icon' aria-hidden='true' />
+        <X class='w-5 h-5' id='close-icon' aria-hidden='true' />
       </button>
     </div>
   </div>
 
   <div
-    id="mobile-menu"
-    class="hidden sm:hidden"
-    role="menu"
-    aria-orientation="vertical"
-    aria-labelledby="mobile-menu-toggle"
+    id='mobile-menu'
+    class='hidden sm:hidden'
+    role='menu'
+    aria-orientation='vertical'
+    aria-labelledby='mobile-menu-toggle'
   >
-    <div class="px-4 py-2 space-y-1">
-      {
-        NAVIGATION_LINKS.map((item) => (
-          <a
-            href={item.href}
-            class={`flex items-center rounded-md text-sm font-medium transition-colors no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 px-3 py-2 ${
-              isActiveLink(item.href) ? "text-orange-500" : "hover:text-orange-500"
-            }`}
-            aria-current={!isExternal(item.href) && isActiveLink(item.href) ? "page" : undefined}
-            role="menuitem"
-            {...(isExternal(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          >
-            {item.name}
-            {isExternal(item.href) && <ArrowUpRight class="ml-1 w-3.5 h-3.5" aria-hidden="true" />}
-          </a>
-        ))
-      }
+    <div class='px-4 py-2 space-y-1'>
+      {NAVIGATION_LINKS.map((item) => (
+        <a
+          href={item.href}
+          class={`flex items-center rounded-md text-sm font-medium transition-colors no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 px-3 py-2 ${
+            isActiveLink(item.href) ? 'text-orange-500' : 'hover:text-orange-500'
+          }`}
+          aria-current={!isExternal(item.href) && isActiveLink(item.href) ? 'page' : undefined}
+          role='menuitem'
+          {...(isExternal(item.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {item.name}
+          {isExternal(item.href) && <ArrowUpRight class='ml-1 w-3.5 h-3.5' aria-hidden='true' />}
+        </a>
+      ))}
     </div>
   </div>
 </nav>
@@ -156,10 +155,7 @@ const isExternal = (href: string) => href.startsWith('http');
           break;
         }
         case 'Tab': {
-          if (
-            (event.shiftKey && index === 0) ||
-            (!event.shiftKey && index === items.length - 1)
-          ) {
+          if ((event.shiftKey && index === 0) || (!event.shiftKey && index === items.length - 1)) {
             closeMenu();
           }
           break;

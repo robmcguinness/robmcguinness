@@ -1,49 +1,52 @@
 ---
-import { getCollection } from "astro:content";
-import BlogMark from "@/components/BlogMark.astro";
-import { PAGINATION_INT, SITE_TITLE } from "@/constants.mjs";
-import PageLayout from "../layouts/Layout.astro";
+import { getCollection } from 'astro:content';
+import BlogMark from '@/components/BlogMark.astro';
+import { PAGINATION_INT, SITE_TITLE } from '@/constants.mjs';
+import PageLayout from '../layouts/Layout.astro';
 
-const allPosts = await getCollection("blogs");
+const allPosts = await getCollection('blogs');
 const recentPosts = allPosts
   .toSorted((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime())
   .slice(0, PAGINATION_INT);
-const postsByYear = Object.groupBy(recentPosts, post => post.data.publishDate.getUTCFullYear());
+const postsByYear = Object.groupBy(recentPosts, (post) => post.data.publishDate.getUTCFullYear());
 const years = Object.keys(postsByYear).toSorted((a, b) => Number(b) - Number(a));
-const date = new Intl.DateTimeFormat("en-US", {day: "2-digit", month: "short", timeZone: "UTC"});
+const date = new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 const meta = {
-  description: "Articles and thoughts on web development, JavaScript, and developer experience.",
+  description: 'Articles and thoughts on web development, JavaScript, and developer experience.',
   title: SITE_TITLE,
 };
 ---
 
 <PageLayout {meta}>
-  <header class="flex items-center gap-4 mt-9 mb-6">
+  <header class='flex items-center gap-4 mt-9 mb-6'>
     <BlogMark />
     <div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight tok-cyan">Blog Posts</h1>
-      <p class="text-sm tok-muted mt-1">~/portfolio/blog</p>
+      <h1 class='text-2xl sm:text-3xl font-bold tracking-tight tok-cyan'>Blog Posts</h1>
+      <p class='text-sm tok-muted mt-1'>~/portfolio/blog</p>
     </div>
   </header>
-  <button class="shell-command" data-command="ls -la" aria-label="Run ls -la">
-    <span class="tok-green">$</span> <span class="tok-accent">ls</span> -la
+  <button class='shell-command' data-command='ls -la' aria-label='Run ls -la'>
+    <span class='tok-green'>$</span> <span class='tok-accent'>ls</span> -la
   </button>
-  <p class="text-sm tok-muted mb-4">total {recentPosts.length}</p>
-  {years.map(year => (
+  <p class='text-sm tok-muted mb-4'>total {recentPosts.length}</p>
+  {years.map((year) => (
     <section>
-      <h2 class="tok-green text-sm font-medium">{year}<span aria-hidden="true">/</span></h2>
+      <h2 class='tok-green text-sm font-medium'>
+        {year}
+        <span aria-hidden='true'>/</span>
+      </h2>
       <ul>
-        {postsByYear[Number(year)]?.map(post => (
+        {postsByYear[Number(year)]?.map((post) => (
           <li>
-            <a href={`/blog/${post.id}`} class="post-link">
-              <div class="file">
-                <span class="tok-accent">{post.id}.md</span>
-                <time datetime={post.data.publishDate.toISOString().slice(0,10)}>
+            <a href={`/blog/${post.id}`} class='post-link'>
+              <div class='file'>
+                <span class='tok-accent'>{post.id}.md</span>
+                <time datetime={post.data.publishDate.toISOString().slice(0, 10)}>
                   {date.format(post.data.publishDate)}
                 </time>
               </div>
-              <span class="post-title">{post.data.title}</span>
-              <p class="tok-muted text-sm">{post.data.description}</p>
+              <span class='post-title'>{post.data.title}</span>
+              <p class='tok-muted text-sm'>{post.data.description}</p>
             </a>
           </li>
         ))}
@@ -54,17 +57,56 @@ const meta = {
 </PageLayout>
 
 <style>
-  section + section {margin-top:1.25rem}
-  li {position:relative;padding-left:1.8rem}
+  section + section {
+    margin-top: 1.25rem;
+  }
+  li {
+    position: relative;
+    padding-left: 1.8rem;
+  }
   li::before {
-    content:"";position:absolute;left:.3rem;top:0;bottom:0;width:1px;background:var(--term-muted)
+    content: '';
+    position: absolute;
+    left: 0.3rem;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--term-muted);
   }
-  li:last-child::before {bottom:calc(100% - 1.5rem)}
+  li:last-child::before {
+    bottom: calc(100% - 1.5rem);
+  }
   li::after {
-    content:"";position:absolute;left:.3rem;top:1.5rem;width:1rem;height:1px;background:var(--term-muted)
+    content: '';
+    position: absolute;
+    left: 0.3rem;
+    top: 1.5rem;
+    width: 1rem;
+    height: 1px;
+    background: var(--term-muted);
   }
-  .post-link {display:block;padding:.8rem 0;overflow-wrap:anywhere}
-  .file {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;font-size:.875rem;color:var(--term-muted)}
-  .post-title {display:block;color:var(--term-bright);font-size:1.1rem;font-weight:600;margin:.35rem 0 .15rem}
-  .post-link:is(:hover,:focus-visible) .post-title {text-decoration:underline;text-underline-offset:.2em}
+  .post-link {
+    display: block;
+    padding: 0.8rem 0;
+    overflow-wrap: anywhere;
+  }
+  .file {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    font-size: 0.875rem;
+    color: var(--term-muted);
+  }
+  .post-title {
+    display: block;
+    color: var(--term-bright);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0.35rem 0 0.15rem;
+  }
+  .post-link:is(:hover, :focus-visible) .post-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 </style>
