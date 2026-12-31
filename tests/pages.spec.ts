@@ -106,7 +106,7 @@ test('reduced motion shows the complete history immediately', async ({ page }) =
   await expect(page.locator('.flame svg')).toBeVisible();
   await expect(page.locator('.flame svg')).toHaveCSS('animation-name', 'none');
   await expect(page.getByRole('heading', { name: 'VP of Technology' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Tibo Developer' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tibco Developer' })).toBeVisible();
 });
 
 test('the blog terminal lists, previews and navigates posts', async ({ page }) => {
